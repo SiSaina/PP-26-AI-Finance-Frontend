@@ -2,7 +2,7 @@
 /** Open the backend documentation using the configured server address. */
 export { documentationUrl } from "@/services/finance-api";
 
-/** Manage sessions and accounts, scan with per-request AI credentials, and import or delete transactions. */
+/** Manage sessions and accounts, scan with per-request AI credentials, and import, update or delete transactions. */
 export { financeApi } from "@/services/finance-api";
 
 /** Domain-specific REST services share the same HTTP client. */

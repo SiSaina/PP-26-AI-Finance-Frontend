@@ -59,6 +59,8 @@ export async function request<T>(path: string, method = "GET", body?: object) {
     if (response.status === 401 && token && sessionStorage.getItem(sessionKey) === token) signOut();
     if (method !== "GET" && path.startsWith("/api/transactions/categories") && response.status === 405)
       throw new Error("The backend does not support this category write operation yet. " + status);
+    if (method === "PUT" && /^\/api\/transactions\/\d+$/.test(path) && response.status === 405)
+      throw new Error("The backend does not support editing saved transactions yet. " + status);
     if (response.status === 429 && path !== "/api/ai/extract") throw new Error("Too many attempts. Try again in one minute.");
     if (path === "/diagnostics/database" && json)
       throw new Error((await response.json()).message || status);

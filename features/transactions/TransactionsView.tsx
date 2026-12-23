@@ -1,4 +1,4 @@
-/** Lists, creates and deletes transactions and refreshes affected account balances. */
+/** Lists, creates, edits and deletes transactions and refreshes affected account balances. */
 "use client";
 
 import { AccountOptions } from "@/components/shared/AccountOptions";
@@ -37,6 +37,7 @@ function AccountTransactions({ accounts, balancesUpdating, balancesError, onRefr
   const { categories, error: categoryError, refresh: refreshCategories } = useCategories();
   const error = historyError || categoryError;
   const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<Transaction | null>(null);
   const [deleting, setDeleting] = useState<Transaction | null>(null);
   const process = useProcess();
   const balances = accountBalances(accounts.filter(account => !accountId || account.bankAccountId === accountId));
@@ -49,6 +50,17 @@ function AccountTransactions({ accounts, balancesUpdating, balancesError, onRefr
       refreshHistory();
       onRefreshAccounts();
       return "Transaction created successfully.";
+    });
+  }
+
+  function update(_accountId: number, transaction: TransactionInput) {
+    if (!editing) return;
+    void process.run("Updating transaction.", async () => {
+      await transactionService.updateTransaction(editing.transactionId, transaction);
+      setEditing(null);
+      refreshHistory();
+      onRefreshAccounts();
+      return "Transaction updated successfully.";
     });
   }
 
@@ -91,10 +103,11 @@ function AccountTransactions({ accounts, balancesUpdating, balancesError, onRefr
         </div>
         {error && <p role="alert" className="records-error">{error}</p>}
         {!visible && !error && <p role="status">Loading transactions…</p>}
-        {visible && <TransactionTable rows={visible} accounts={accounts} onDelete={setDeleting}/>}
+        {visible && <TransactionTable rows={visible} accounts={accounts} onEdit={categories && !process.busy ? setEditing : undefined} onDelete={process.busy ? undefined : setDeleting}/>}
       </>}
     </section>
     {creating && categories && <TransactionFormPopup accounts={accounts} accountId={accountId} categories={categories} busy={process.busy} onClose={() => setCreating(false)} onSave={save}/>}
+    {editing && categories && <TransactionFormPopup key={editing.transactionId} initial={editing} accounts={accounts} accountId={editing.bankAccountId} categories={categories} busy={process.busy} onClose={() => setEditing(null)} onSave={update}/>}
     {deleting && <ConfirmDialog title="Delete transaction?" busy={process.busy} onConfirm={remove} onClose={() => setDeleting(null)}>
       <p>Delete this transaction? This cannot be undone.</p>
       <p>{deleting.affectsBalance ? "The bank balance will automatically reverse this transaction." : "This older transaction did not affect the balance when it was saved, so deleting it will not change the balance."}</p>

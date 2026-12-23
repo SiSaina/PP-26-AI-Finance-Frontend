@@ -17,6 +17,9 @@ export const transactionService = {
   /** Every new manual entry must update the saved account balance. */
   createTransaction: (entry: TransactionEntryInput & { bankAccountId: number }) =>
     request<Transaction>("/api/transactions", "POST", { ...entry, affectsBalance: true } satisfies TransactionCreateRequest),
+  /** Update an existing row without changing its account or balance-tracking flag. */
+  updateTransaction: (id: number, { date, description, amount, categoryId }: TransactionEntryInput) =>
+    request<Transaction | void>("/api/transactions/" + id, "PUT", { date, description, amount, categoryId }),
   /** Every confirmed import row updates the saved balance, regardless of any legacy flags. */
   importTransactions: (bankAccountId: number, transactions: TransactionEntryInput[]) =>
     request<void>("/api/transactions/import", "POST", {

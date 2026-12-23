@@ -13,7 +13,7 @@ export async function testCompatibility() {
     "/api/transactions/categories": ["get", "post"],
     "/api/transactions/categories/{id}": ["put", "delete"],
     "/api/transactions/import": ["post"],
-    "/api/transactions/{id}": ["delete"],
+    "/api/transactions/{id}": ["put", "delete"],
     "/api/ai/extract": ["post"],
   };
   const { status, data } = await request<{ paths: Record<string, Record<string, unknown>> }>("/openapi/v1.json");
