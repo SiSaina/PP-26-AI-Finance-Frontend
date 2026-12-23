@@ -1,0 +1,57 @@
+/* Support hero, numbered accordion guides and help resources. */
+.support-view {display:grid;gap:36px}
+.support-intro {position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;padding:clamp(24px,4vw,56px);background:#111;color:#fff;border-color:#303030}
+.support-intro::before {content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 100% 0%,#ffffff15,transparent 60%),repeating-radial-gradient(ellipse at 110% 110%,transparent 0 10px,#ffffff0b 11px 12px);pointer-events:none}
+.support-intro h2 {font-size:clamp(32px,4.8vw,64px);letter-spacing:-.065em;max-width:620px;line-height:1.03}
+.support-intro p {color:#bcbcbc;font-size:15px;line-height:1.65;margin:18px 0 28px;max-width:460px}
+.support-intro .record-primary {background:#fff;color:#111;border-color:#fff}
+.support-intro .record-secondary {background:#ffffff0a;color:#fff;border-color:#ffffff40}
+.support-intro .record-secondary:hover {border-color:#fff}
+.support-intro-side {display:grid;gap:14px;padding:24px;background:#242424;border:1px solid #383838;border-radius:18px}
+.support-intro-side>svg {padding:10px;box-sizing:content-box;border-radius:14px;background:#383838}
+.support-intro-side strong {font-size:22px;letter-spacing:-.04em}
+.support-intro-side>span {color:#c1c1c1;font-size:13px;line-height:1.6}
+.support-flow {display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;color:#eee}
+.support-flow span {padding:7px 10px;border-radius:7px;background:#393939}
+.support-flow svg {color:#aaa}
+.support-scan-link {display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;justify-self:start;margin-top:3px}
+.support-scan-link:hover {text-decoration:underline;text-underline-offset:4px}
+.support-section {display:grid;gap:16px}
+.support-section>h2 {font-size:clamp(21px,2.2vw,29px);letter-spacing:-.045em;font-weight:650;margin:0}
+.support-guide-list {display:grid;gap:10px}
+.support-guide {padding:0;overflow:hidden;transition:border-color .2s,background-color .2s}
+.support-guide summary {display:flex;align-items:center;gap:18px;list-style:none;padding:19px 24px;cursor:pointer;transition:background .2s}
+.support-guide summary::-webkit-details-marker,.support-faq summary::-webkit-details-marker {display:none}
+.support-guide:hover,.support-guide[open] {border-color:var(--grey)}
+.support-guide summary:hover {background:var(--soft)}
+.support-guide summary:focus-visible {outline-offset:-3px}
+.support-step-number {display:grid;place-items:center;flex-shrink:0;width:46px;height:46px;border-radius:12px;background:var(--soft);color:var(--text);font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.support-guide[open] .support-step-number {background:var(--text);color:var(--paper)}
+.support-guide-title {flex:1;min-width:0}
+.support-guide-heading {display:block;font-size:18px;font-weight:650;letter-spacing:-.035em}
+.support-guide-description {display:block;color:var(--grey);font-size:13px;line-height:1.5;margin-top:4px}
+.support-guide-chevron {display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--text);flex-shrink:0}
+.support-guide-chevron svg,.support-faq summary svg {transition:transform .2s ease}
+.support-guide[open] .support-guide-chevron svg,.support-faq details[open] summary svg {transform:rotate(180deg)}
+.support-guide-body {padding:2px 26px 26px 88px}
+.support-guide-body ol {list-style:decimal;padding:16px 0 0 20px;border-top:1px solid var(--rule);display:grid;gap:12px;margin:0 0 22px;font-size:14px;line-height:1.65}
+.support-guide-body ol li {padding-left:4px}
+.support-guide-body ol li::marker {font-weight:700;color:var(--grey)}
+.support-guide-body>a {display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:10px 14px;border-radius:8px;background:var(--soft)}
+.support-guide-body>a:hover {background:var(--text);color:var(--paper)}
+.support-help-grid {display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:start}
+.support-faq {scroll-margin-top:24px}
+.support-faq h2,.support-privacy h2 {margin-bottom:12px}
+.support-faq details {border-bottom:1px solid var(--rule)}
+.support-faq details:last-child {border-bottom:none}
+.support-faq summary {display:flex;justify-content:space-between;align-items:center;gap:14px;cursor:pointer;padding:16px 0;font-weight:600;font-size:14px;line-height:1.5;list-style:none}
+.support-faq summary svg {flex-shrink:0;color:var(--grey)}
+.support-faq details p {padding:0 0 18px;line-height:1.65;color:var(--grey);font-size:13px}
+.support-privacy {background:var(--soft)}
+.support-privacy>svg {margin-bottom:18px}
+.support-privacy p {color:var(--grey);font-size:14px;line-height:1.75}
+@media(max-width:1000px){.support-help-grid{grid-template-columns:1fr}}
+@media(max-width:850px){.support-intro{grid-template-columns:1fr}}
+@media(max-width:600px){.support-view{gap:26px}.support-intro,.support-faq,.support-privacy{padding:20px}.support-guide summary{padding:14px;gap:10px}.support-step-number{width:36px;height:36px;font-size:16px}.support-guide-heading{font-size:15px}.support-guide-description{font-size:12px}.support-guide-body{padding:4px 17px 20px}.support-guide-chevron{width:28px;height:28px}.support-intro-side{padding:18px}}
+@media(prefers-reduced-motion:reduce){.support-guide,.support-guide summary,.support-guide-chevron svg,.support-faq summary svg{transition:none}}
+

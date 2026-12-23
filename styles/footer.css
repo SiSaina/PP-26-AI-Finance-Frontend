@@ -1,0 +1,10 @@
+.ledger-main {min-height:100dvh;display:flex;flex-direction:column}
+.review .ledger-main>* {width:100%}
+.site-footer {font-size:12px;color:var(--grey);line-height:1.5;padding-top:36px;margin-top:auto}
+.site-footer-inner {border-top:1px solid var(--rule);padding-top:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.site-footer a:hover {color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.auth-layout>.site-footer {padding-top:20px}
+.auth-layout>.site-footer .site-footer-inner {justify-content:center}
+@media print {.site-footer {display:none!important}.ledger-main {min-height:0;display:block}}
+.review .ledger-main>.site-footer {margin-top:auto}
+

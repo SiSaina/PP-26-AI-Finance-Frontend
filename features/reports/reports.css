@@ -1,0 +1,76 @@
+.financial-report {display:grid;gap:18px}
+.report-auth {display:grid;gap:14px;justify-items:start}
+.report-auth p,.report-period-heading p,.report-footnote {color:var(--grey)}
+.report-controls {display:flex;align-items:end;gap:18px;flex-wrap:wrap;padding:20px}
+.report-tabs {display:flex;gap:3px;padding:3px;border:1px solid var(--rule);border-radius:10px;align-self:end}
+.report-tabs button {padding:9px 14px;border-radius:7px;color:var(--grey);font-size:13px;white-space:nowrap}
+.report-tabs button[aria-pressed=true] {background:var(--text);color:var(--paper);font-weight:600}
+.report-period-control,.report-filter {display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+.report-filter {margin-left:auto}
+.report-controls label {display:grid;gap:5px;font-size:12px;color:var(--grey)}
+.report-period-control input {background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:8px;padding:9px 10px;height:40px;width:160px}
+.report-controls select {max-width:260px;color:var(--text)}
+.report-period-heading {display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:4px 0}
+.report-period-heading h2 {font-size:22px;font-weight:650;letter-spacing:-.04em}
+.report-period-heading p {font-size:13px;margin-top:6px}
+.report-summary {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;padding:24px}
+.report-currency {grid-column:1/-1;color:var(--grey);font-size:12px;letter-spacing:.06em}
+.report-summary div {min-width:0}
+.report-summary small {display:flex;align-items:center;gap:6px;color:var(--grey);font-size:13px}
+.report-summary strong {display:block;font-variant-numeric:tabular-nums;font-size:clamp(20px,2.8vw,38px);letter-spacing:-.05em;margin-top:6px;overflow-wrap:anywhere}
+.report-expense-group {border-bottom:1px solid var(--rule)}
+.report-expense-group:last-child {border-bottom:0}
+.report-expense-group summary {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(85px,130px);align-items:center;gap:14px;cursor:pointer;padding:16px 0;list-style:none}
+.report-expense-group summary::-webkit-details-marker {display:none}
+.report-expense-group summary div strong {font-size:15px;font-weight:650}
+.report-expense-group summary div strong:before {content:"+";display:inline-block;width:18px;color:var(--grey)}
+.report-expense-group[open] summary div strong:before {content:"−"}
+.report-expense-group summary small {display:block;color:var(--grey);font-size:12px;margin-left:18px;margin-top:4px}
+.report-expense-group summary>span {color:var(--grey);font-size:13px}
+.report-expense-group summary>b {text-align:right;font-variant-numeric:tabular-nums;font-size:16px;overflow-wrap:anywhere}
+.report-expense-details {padding:0 0 15px 18px;display:grid;gap:12px}
+.report-expense-details ul {padding:10px 12px;background:var(--soft);border-radius:8px;font-size:13px}
+.report-expense-details li {display:flex;justify-content:space-between;gap:12px;padding:5px 0}
+.report-footnote {font-size:12px;line-height:1.5}
+@media(max-width:1000px){.report-summary {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+  .report-controls {gap:12px}
+  .report-filter {margin-left:0}
+  .report-summary {padding:17px;gap:12px;grid-template-columns:1fr}
+  .report-summary strong {font-size:25px}
+  .report-expense-group summary {gap:8px;grid-template-columns:minmax(0,1fr) auto minmax(65px,90px)}
+}
+
+/* A separate printable report avoids UI controls, collapsed details and dark backgrounds. */
+.report-print {display:none}
+@media print {
+  @page {size:A4 portrait;margin:14mm}
+  :root:has(.report-print), body:has(.report-print) {color-scheme:light !important;background:white !important;color:black !important}
+  body:has(.report-print) .app-shell {background:white !important;color:black !important;min-height:0 !important}
+  body:has(.report-print) .ledger-rail,
+  body:has(.report-print) .skip-link,
+  body:has(.report-print) .ledger-main > :not(.financial-report),
+  .financial-report:has(.report-print) > :not(.report-print) {display:none !important}
+  body:has(.report-print) .ledger-main {margin:0 !important;padding:0 !important;width:auto !important;max-width:none !important}
+  .financial-report:has(.report-print) {display:block !important;margin:0 !important;width:auto !important;max-width:none !important}
+  .report-print {display:block !important;font:10pt/1.35 Arial,Helvetica,sans-serif;color:black;background:white}
+  .report-print header {padding-bottom:10pt;border-bottom:1pt solid #222;margin-bottom:16pt;break-inside:avoid}
+  .report-print .print-brand {font-size:14pt;font-weight:bold;margin-bottom:6pt}
+  .report-print h1 {font-size:24pt;line-height:1.1;font-weight:bold;margin:0 0 8pt}
+  .report-print header p {margin:3pt 0;overflow-wrap:anywhere}
+  .report-print h2 {font-size:13pt;font-weight:bold;margin:17pt 0 7pt;break-after:avoid;page-break-after:avoid}
+  .report-print table {width:100%;border-collapse:collapse;text-align:left;table-layout:fixed;margin:0 0 12pt;font-variant-numeric:tabular-nums}
+  .report-print thead {display:table-header-group}
+  .report-print th,.report-print td {padding:6pt 5pt;border-bottom:0.6pt solid #bbb;vertical-align:top;overflow-wrap:anywhere}
+  .report-print th {font-weight:bold;border-bottom:1pt solid #555}
+  .report-print tr {break-inside:avoid;page-break-inside:avoid}
+  .report-print .print-number {text-align:right}
+  .report-print .print-group-total td {font-weight:bold;border-top:0.6pt solid #777}
+  .report-print .print-date {width:15%}
+  .report-print .print-description {width:29%}
+  .report-print .print-account {width:19%}
+  .report-print .print-category {width:17%}
+  .report-print .print-amount {width:20%}
+  .report-print .print-note {font-size:8.5pt;color:#444;margin-top:16pt;break-inside:avoid}
+  .report-print .print-balance-note {margin-top:0}
+}

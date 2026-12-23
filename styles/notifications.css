@@ -1,0 +1,29 @@
+.app-shell .process-toast {
+  position:fixed;inset:24px 24px auto auto;margin:0;
+  width:min(380px,calc(100vw - 48px));max-width:none;max-height:calc(100dvh - 48px);
+  padding:16px;border:1px solid var(--rule);border-radius:12px;
+  background:var(--panel);color:var(--text);box-shadow:0 8px 28px #0002;
+  font:inherit;z-index:100;pointer-events:none;overflow:auto;
+  animation:toast-enter 220ms ease-out both;
+}
+.process-toast::backdrop {background:transparent;pointer-events:none}
+.process-toast-content {display:flex;align-items:center;gap:12px;overflow-wrap:anywhere}
+.process-toast-copy {min-width:0;flex:1}
+.process-toast-copy strong {font-weight:700;font-size:15px}
+.process-toast-copy p {color:var(--grey);font-size:13px;margin-top:3px}
+.process-symbol {width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--rule);border-radius:50%;font-size:21px;flex-shrink:0}
+.process-toast.success .process-symbol {color:light-dark(#137934,#83dd9b)}
+.process-toast.error .process-symbol {color:light-dark(#a12e2e,#ff9999)}
+.process-spinner {width:17px;height:17px;border:2px solid var(--rule);border-top-color:var(--text);border-radius:50%;animation:toast-spin 750ms linear infinite}
+.app-shell .process-toast:is(.success,.error) {
+  animation:toast-enter 220ms ease-out both, toast-exit 240ms ease-in calc(var(--toast-duration,3000ms) - 240ms) forwards;
+}
+@keyframes toast-enter {from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toast-exit {from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(16px)}}
+@keyframes toast-spin {to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){
+  .app-shell .process-toast,.app-shell .process-toast:is(.success,.error),.process-spinner {animation:none}
+}
+@media(max-width:600px){
+  .app-shell .process-toast {inset:12px 12px auto auto;width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+}

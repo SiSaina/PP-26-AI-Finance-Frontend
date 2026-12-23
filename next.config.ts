@@ -1,3 +1,4 @@
+/** Configures Next.js caching, partial prefetching and Turbopack CSS processing. */
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {

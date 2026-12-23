@@ -1,0 +1,107 @@
+/** Describes the ordered onboarding workflow and optional help topics. */
+export type SupportGuide = {
+  title: string;
+  description: string;
+  steps: string[];
+  href: string;
+  action: string;
+};
+
+export const gettingStarted: SupportGuide[] = [
+  {
+    title: "Create bank account",
+    description: "Set up the bank account you want to track.",
+    steps: [
+      "Go to Accounts and select Create account.",
+      "Enter an account name or number, currency and initial balance. Use the balance before the transactions you plan to record so those amounts are not counted twice.",
+      "Save the account. The initial balance stays unchanged while new income and expenses update the current balance.",
+    ],
+    href: "/accounts",
+    action: "Go to accounts",
+  },
+  {
+    title: "Connect your AI provider",
+    description: "Configure the AI model that reads your bank screenshots.",
+    steps: [
+      "Open Settings, then AI provider.",
+      "Choose Gemini, OpenAI or Anthropic and select a vision-capable model.",
+      "Paste your own provider API key and select Save settings. The settings will lock; select Edit to change the model or key later.",
+      "Credentials stay in your authenticated browser tab. If you sign out or close the tab, you may need to enter the key again.",
+    ],
+    href: "/settings/ai-provider",
+    action: "Open AI provider settings",
+  },
+  {
+    title: "Scan a bank statement",
+    description: "Upload a screenshot containing the transactions you want to record.",
+    steps: [
+      "Open Scan statement and choose the destination bank account.",
+      "Upload a clear PNG, JPEG or WebP screenshot, up to 10 MB.",
+      "Select Scan screenshot and wait for the AI extraction to finish. Scanning alone does not import transactions or update the balance.",
+    ],
+    href: "/scan",
+    action: "Scan statement",
+  },
+  {
+    title: "Review and import",
+    description: "Confirm the extracted transactions before saving them.",
+    steps: [
+      "Review the dates, descriptions, amounts and categories. Expenses should be negative and income positive.",
+      "Edit incorrect information, remove unwanted rows and select only the transactions you want to save.",
+      "Check that the selected amounts are not already included in your saved account balance.",
+      "Select Import selected. The confirmed rows are saved and the account balance updates automatically.",
+    ],
+    href: "/scan",
+    action: "Go to scan statement",
+  },
+  {
+    title: "Done",
+    description: "Your transactions are saved and ready to review.",
+    steps: [
+      "Open Transactions to review the saved entries, or Dashboard to see updated balances and spending.",
+      "Next time, reuse your existing bank account. If your AI settings are still saved in the authenticated tab, simply scan a statement, review and import.",
+      "If the AI credentials are no longer saved, reconnect your provider first. You do not need to recreate the bank account.",
+    ],
+    href: "/dashboard",
+    action: "View dashboard",
+  },
+];
+
+export const optionalGuides: SupportGuide[] = [
+  {
+    title: "Add transactions manually",
+    description: "Record new income and expenses without using AI.",
+    steps: [
+      "Open Transactions and select Create transaction.",
+      "Choose an account, date and description. Enter a positive amount for income or a negative amount for spending.",
+      "Choose a category or keep automatic detection, then create the transaction.",
+      "Deleting a newly recorded transaction reverses its effect on the saved balance.",
+    ],
+    href: "/transactions",
+    action: "Go to transactions",
+  },
+  {
+    title: "Set up categories and rules",
+    description: "Improve automatic categorisation using your own merchant rules.",
+    steps: [
+      "Open Settings, then Categories. Create or edit your categories.",
+      "Create a matching rule linking a transaction description to a category, for example Pak N Save to Groceries.",
+      "Edit or delete a rule at any time. Rules take priority over automatic suggestions for new entries.",
+    ],
+    href: "/settings/categories",
+    action: "Manage categories",
+  },
+  {
+    title: "Review and export financial reports",
+    description: "Check the cash flow and current balances in a weekly or monthly report.",
+    steps: [
+      "Open Reports and choose Weekly report or Monthly report.",
+      "Select a week or month and optionally filter by account. Weekly reports run Monday to Sunday.",
+      "Review income, expenses and current balance. Monthly reports group spending into categories such as rent, electricity and everyday expenses.",
+      "Select Export PDF, then choose Save as PDF in the browser print dialog.",
+    ],
+    href: "/reports",
+    action: "View reports",
+  },
+];
+

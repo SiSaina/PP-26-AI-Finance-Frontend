@@ -1,0 +1,10 @@
+.settings-overview,.category-settings {display:grid;gap:18px}
+.settings-link {display:flex;align-items:center;gap:16px}
+.settings-link>div {flex:1;min-width:0}
+.settings-link p,.settings-note {color:var(--grey);font-size:13px;line-height:1.5;margin-top:6px}
+.settings-note {margin-bottom:16px}
+.rule-filter {display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;margin-bottom:12px}
+.rule-filter select {background:var(--panel);color:inherit;border:1px solid var(--rule);border-radius:8px;padding:8px 12px;max-width:100%}
+.rule-defaults-summary {cursor:pointer;font-size:18px;font-weight:600}
+.settings-overview .record-primary {justify-self:start}
+@media(max-width:600px){.settings-link{gap:10px}}

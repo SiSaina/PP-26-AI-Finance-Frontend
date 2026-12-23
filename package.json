@@ -1,9 +1,10 @@
 {
-  "name": "ai",
+  "name": "finsight-ai",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:api": "dotnet run --project \"../../Backend/AI Finance Backend/AI Finance Backend/AI Finance Backend.csproj\" --launch-profile http",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"

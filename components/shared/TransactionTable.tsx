@@ -1,0 +1,31 @@
+/** Shared transaction table used by saved history and reports. */
+import { DataTable } from "@/components/ui/DataTable";
+import type { BankAccount } from "@/models/bankAccount";
+import type { Transaction } from "@/models/transaction";
+import { formatAmount, formatDate } from "@/utils/format";
+
+type TransactionRow = Transaction & { account?: BankAccount; currency?: string };
+
+export function TransactionTable({ rows, accounts = [], onDelete, report = false, emptyMessage = "No transactions found." }: {
+  rows: TransactionRow[];
+  accounts?: BankAccount[];
+  onDelete?: (row: Transaction) => void;
+  report?: boolean;
+  emptyMessage?: string;
+}) {
+  if (!rows.length) return <p className="records-empty">{emptyMessage}</p>;
+  return <DataTable>
+    <thead><tr><th>Date</th><th>Description</th><th>Account</th><th>Category</th><th className="number-cell">Amount</th>{onDelete && <th>Actions</th>}</tr></thead>
+    <tbody>{rows.map(row => {
+      const account = row.account ?? accounts.find(a => a.bankAccountId === row.bankAccountId);
+      return <tr key={row.transactionId}>
+        <td>{report ? formatDate(row.date) : row.date.slice(0, 10)}</td>
+        <td><strong>{row.description || "No description"}</strong></td>
+        <td>{account?.accountNumber || "#" + row.bankAccountId}</td>
+        <td>{row.category?.name || "Uncategorised"}</td>
+        <td className="number-cell"><strong>{row.amount > 0 ? "+" : ""}{formatAmount(row.amount)} {row.currency ?? account?.currency}</strong></td>
+        {onDelete && <td><div className="record-actions"><button onClick={() => onDelete(row)}>Delete</button></div></td>}
+      </tr>;
+    })}</tbody>
+  </DataTable>;
+}

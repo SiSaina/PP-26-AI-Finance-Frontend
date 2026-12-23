@@ -1,0 +1,42 @@
+.profile-page .page-heading { margin-bottom: clamp(27px, 4vw, 49px); }
+.profile-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+  max-width: 940px;
+}
+
+.profile-card { padding: clamp(20px, 3vw, 34px); }
+.profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block: 23px;
+}
+.avatar.profile-avatar { width: 48px; height: 48px; font-size: 17px; }
+.profile-identity > div { min-width: 0; overflow-wrap: anywhere; }
+.profile-identity strong { font-size: 16px; font-weight: 670; }
+.profile-identity p { color: var(--muted); font-size: 12px; }
+.form-error { font-size:12px; color:var(--error); font-weight:650; }
+.appearance-card .form-error { margin-top: 13px; }
+.appearance-options { display: grid; gap: 2px; margin-top: 14px; }
+.appearance-option {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-weight: 570;
+  cursor: pointer;
+}
+.appearance-option:hover { color: var(--ink); background: var(--subtle); }
+.appearance-option:has(:checked) { color: var(--accent-ink); background: var(--accent-soft); }
+.appearance-option:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.theme-check { margin-inline-start: auto; }
+
+@media (max-width: 660px) {
+  .profile-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
