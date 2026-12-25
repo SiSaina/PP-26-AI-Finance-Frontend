@@ -44,7 +44,7 @@ function ReportContent() {
       <div className="report-filter">
         <label>Account<select className="record-select" value={accountId} onChange={e => setAccountId(Number(e.target.value))}>
           <option value={0}>All accounts</option>
-          <AccountOptions accounts={data?.accounts ?? []} compact/>
+          <AccountOptions accounts={data?.accounts ?? []}/>
         </select></label>
         <button className="record-secondary" disabled={loading} onClick={refresh}>Refresh</button>
         <button className="record-primary" disabled={!canExport} onClick={() => exportReportPdf(mode,period)} title="Open the print dialog and choose Save as PDF">Export PDF</button>

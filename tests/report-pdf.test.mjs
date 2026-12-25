@@ -16,7 +16,7 @@ const component = {exports:{}};
 new Function("require", "module", "exports", compiled)(createRequire(source), component, component.exports);
 const { ReportPrint } = component.exports;
 
-const accounts = [{bankAccountId:1,accountNumber:"Everyday",currency:"NZD",balance:200},{bankAccountId:2,accountNumber:"Savings",currency:"USD",balance:100}];
+const accounts = [{bankAccountId:1,accountName:"Everyday",accountNumber:"1234",currency:"NZD",balance:200},{bankAccountId:2,accountNumber:"Savings",currency:"USD",balance:100}];
 const transactions = [
   {transactionId:1,bankAccountId:1,date:"2026-11-09",description:"Groceries & produce",amount:-45,category:{name:"Groceries"}},
   {transactionId:2,bankAccountId:1,date:"2026-11-15",description:"Weekly pay",amount:200,category:{name:"Income"}},
@@ -38,6 +38,7 @@ test("weekly printable report uses the chosen historical week, account and real 
   assert.match(html,/Weekly financial report/);
   assert.match(html,/9 Nov 2026 - 15 Nov 2026/);
   assert.match(html,/Everyday \(NZD\)/);
+  assert.match(html,/<td>Everyday<\/td>/);
   assert.match(html,/Groceries &amp; produce/);
   assert.match(html,/Weekly pay/);
   assert.match(html,/155\.00/);

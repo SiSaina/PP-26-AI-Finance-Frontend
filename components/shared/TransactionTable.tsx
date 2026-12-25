@@ -2,7 +2,7 @@
 import { DataTable } from "@/components/ui/DataTable";
 import type { BankAccount } from "@/models/bankAccount";
 import type { Transaction } from "@/models/transaction";
-import { formatAmount, formatDate } from "@/utils/format";
+import { accountLabel, formatAmount, formatDate } from "@/utils/format";
 
 type TransactionRow = Transaction & { account?: BankAccount; currency?: string };
 
@@ -22,7 +22,7 @@ export function TransactionTable({ rows, accounts = [], onEdit, onDelete, report
       return <tr key={row.transactionId}>
         <td>{report ? formatDate(row.date) : row.date.slice(0, 10)}</td>
         <td><strong>{row.description || "No description"}</strong></td>
-        <td>{account?.accountNumber || "#" + row.bankAccountId}</td>
+        <td>{account ? accountLabel(account) : "Account #" + row.bankAccountId}</td>
         <td>{row.category?.name || "Uncategorised"}</td>
         <td className="number-cell"><strong>{row.amount > 0 ? "+" : ""}{formatAmount(row.amount)} {row.currency ?? account?.currency}</strong></td>
         {(onEdit || onDelete) && <td><div className="record-actions">

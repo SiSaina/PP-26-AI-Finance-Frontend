@@ -2,7 +2,7 @@
 import type { BankAccount } from "./bankAccount";
 import type { Transaction } from "./transaction";
 
-export type BankAccountRequest = Pick<BankAccount, "accountNumber" | "balance" | "currency">;
+export type BankAccountRequest = Pick<BankAccount, "accountName" | "accountNumber" | "balance" | "currency">;
 export type TransactionEntryInput = Pick<Transaction, "date" | "description" | "amount" | "categoryId">;
 export type TransactionEntryRequest = TransactionEntryInput & { affectsBalance?: boolean | null };
 export type TransactionCreateRequest = TransactionEntryRequest & { bankAccountId: number };

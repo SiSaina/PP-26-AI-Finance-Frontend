@@ -17,12 +17,15 @@ export function AccountFormPopup({ account, busy, onClose, onSave }: {
       event.preventDefault();
       const fields = new FormData(event.currentTarget);
       onSave({
+        // An empty string explicitly clears the saved name; null would preserve it on update.
+        accountName: String(fields.get("accountName") ?? "").trim(),
         accountNumber: String(fields.get("accountNumber")).trim() || null,
         balance: Number(fields.get("balance")),
         currency: String(fields.get("currency")).trim().toUpperCase() || null,
       });
     }}>
       <fieldset className="popup-fields" disabled={busy}>
+        <label>Account name<input name="accountName" maxLength={100} placeholder="e.g. Everyday or Savings" defaultValue={account?.accountName ?? ""}/></label>
         <label>Account number<input name="accountNumber" placeholder="Account number" defaultValue={account?.accountNumber ?? ""}/></label>
         {account && <label>Initial balance<input type="text" readOnly value={account.initialBalance == null ? "Not recorded" : formatAmount(account.initialBalance)}/></label>}
         <label>{account ? "Current balance" : "Initial balance"}<input name="balance" type="number" required step="0.01" min={-90071992547409.91} max={90071992547409.91} defaultValue={account?.balance ?? ""}/></label>

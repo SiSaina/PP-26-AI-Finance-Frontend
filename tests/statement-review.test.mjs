@@ -22,7 +22,7 @@ test("account and manual transaction creation use the new API contracts and surf
     if (rejectImport) return Response.json({title:"Select an existing category."},{status:400});
     return Response.json({transactionId:123,...JSON.parse(options.body)}, {status:201});
   });
-  const account = {accountNumber:"Test account",balance:50,currency:"NZD"};
+  const account = {accountName:"Test account",accountNumber:"1234",balance:50,currency:"NZD"};
   const {data} = await financeApi.create(account);
   assert.equal(data.bankAccountId,7);
   const transaction = {bankAccountId:7,date:"2026-12-22",amount:-12.5,description:"Groceries",categoryId:4};

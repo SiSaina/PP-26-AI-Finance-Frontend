@@ -1,6 +1,6 @@
 /** Renders the printable financial report layout for PDF export. */
 import { APP_NAME } from "../../../config/brand.ts";
-import { formatAmount as money, formatDate as dateLabel } from "../../../utils/format.ts";
+import { accountLabel, formatAmount as money, formatDate as dateLabel } from "../../../utils/format.ts";
 import type { BankAccount } from "@/models/bankAccount";
 import type { ReportMode, ReportPeriod, ReportRow, monthlyExpenses, reportTotals } from "@/features/reports/utils/reports";
 
@@ -25,7 +25,7 @@ export function ReportPrint({mode, period, today, accounts, accountId, rows, tot
       <p className="print-brand">{APP_NAME}</p>
       <h1>{title}</h1>
       <p>{dateLabel(period.start)} - {dateLabel(period.end)}</p>
-      <p>Account: {selected ? `${selected.accountNumber || "#" + selected.bankAccountId} (${selected.currency || "Unspecified currency"})` : "All accounts"}</p>
+      <p>Account: {selected ? `${accountLabel(selected)} (${selected.currency || "Unspecified currency"})` : "All accounts"}</p>
       <p>{period.end >= today ? `In progress, through ${dateLabel(today)}` : "Completed period"} | Exported {dateLabel(today)}</p>
     </header>
 
@@ -52,7 +52,7 @@ export function ReportPrint({mode, period, today, accounts, accountId, rows, tot
       <thead><tr><th>Date</th><th>Description</th><th>Account</th><th>Category</th><th className="print-number">Amount</th></tr></thead>
       <tbody>{rows.map(row => <tr key={row.transactionId}>
         <td>{dateLabel(row.date)}</td><td>{row.description || "No description"}</td>
-        <td>{row.account.accountNumber || "#" + row.bankAccountId}</td><td>{row.category?.name || "Uncategorised"}</td>
+        <td>{accountLabel(row.account)}</td><td>{row.category?.name || "Uncategorised"}</td>
         <td className="print-number">{row.amount > 0 ? "+" : ""}{money(row.amount)} {row.currency}</td>
       </tr>)}</tbody>
     </table> : <p>No transactions in this period.</p>}

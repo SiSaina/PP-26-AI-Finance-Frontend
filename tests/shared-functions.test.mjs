@@ -1,12 +1,23 @@
 /** Tests shared formatting and domain-specific transaction fetching. */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatAmount, formatDate } from "../utils/format.ts";
+import { accountLabel, accountReference, accountOptionLabel, formatAmount, formatDate } from "../utils/format.ts";
 
 test("shared formatters retain sign, decimal places and date-only values", () => {
   assert.equal(formatAmount(-1234.5), "-1,234.50");
   assert.equal(formatAmount(0), "0.00");
   assert.match(formatDate("2026-12-23T23:59:00"), /23 Dec 2026/);
+});
+
+test("account labels prefer names and distinguish unnamed or duplicate-name accounts", () => {
+  const account = {bankAccountId: 7, accountName: " Everyday ", accountNumber: "1234", currency: "NZD", balance: 100};
+  assert.equal(accountLabel(account), "Everyday");
+  assert.equal(accountReference(account), "1234 | Account #7");
+  assert.equal(accountOptionLabel(account), "Everyday | 1234 | Account #7 (NZD)");
+  assert.equal(accountLabel({...account, accountName: null}), "1234");
+  assert.equal(accountLabel({...account, accountName: " ", accountNumber: null}), "Account #7");
+  assert.notEqual(accountOptionLabel(account), accountOptionLabel({...account, bankAccountId: 8}));
+  assert.equal(accountOptionLabel({...account, accountName: null, accountNumber: null}), "Account #7 (NZD)");
 });
 
 test("shared transaction history loads only requested accounts and sorts newest first", async t => {
