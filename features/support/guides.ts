@@ -14,6 +14,7 @@ export const gettingStarted: SupportGuide[] = [
     steps: [
       "Go to Accounts and select Create account.",
       "Enter an account name or number, currency and initial balance. Use the balance before the transactions you plan to record so those amounts are not counted twice.",
+      "Choose an account type, enter the bank name and optionally set the annual savings interest rate. Blank or zero disables interest. The Accounts page displays the estimated monthly credit and backend-scheduled next date.",
       "Save the account. The initial balance stays unchanged while new income and expenses update the current balance.",
     ],
     href: "/accounts",
@@ -36,8 +37,8 @@ export const gettingStarted: SupportGuide[] = [
     description: "Upload a screenshot containing the transactions you want to record.",
     steps: [
       "Open Scan statement and choose the destination bank account.",
-      "Upload a clear PNG, JPEG or WebP screenshot, up to 10 MB.",
-      "Select Scan screenshot and wait for the AI extraction to finish. Scanning alone does not import transactions or update the balance.",
+      "Upload one or more clear PNG, JPEG or WebP screenshots: up to 20, 10 MB each and 50 MB total.",
+      "Select Scan screenshots and wait for the combined AI extraction to finish. Scanning alone does not import transactions or update the balance.",
     ],
     href: "/scan",
     action: "Scan statement",
@@ -46,10 +47,10 @@ export const gettingStarted: SupportGuide[] = [
     title: "Review and import",
     description: "Confirm the extracted transactions before saving them.",
     steps: [
-      "Review the dates, descriptions, amounts and categories. Expenses should be negative and income positive.",
+      "Review all screenshots together in the transaction table, including possible duplicates. Check dates, descriptions, amounts and categories. Expenses should be negative and income positive.",
       "Edit incorrect information, remove unwanted rows and select only the transactions you want to save.",
-      "Check that the selected amounts are not already included in your saved account balance.",
-      "Select Import selected. The confirmed rows are saved and the account balance updates automatically.",
+      "Choose Import new transactions to update the saved balance, or Import historical transactions to save amounts already included in the balance without changing it.",
+      "Select Import selected. Confirmed rows are saved, and only new imports update the balance.",
     ],
     href: "/scan",
     action: "Go to scan statement",

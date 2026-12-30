@@ -7,10 +7,11 @@ import { formatAmount } from "@/utils/format";
 import { useState } from "react";
 import { useTransactions } from "@/hooks/useTransactions";
 import { useCategories } from "@/hooks/useCategories";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { accountBalances, transactionService, useAccounts } from "@/context/AppContext";
 import type { Transaction } from "@/models/transaction";
-import type { BankAccount } from "@/models/bankAccount";
+import { parseSection, sectionLabel, type AccountSection, type BankAccount } from "@/models/bankAccount";
+import { SectionTabs } from "@/components/shared/SectionTabs";
 import { TransactionTable } from "@/components/shared/TransactionTable";
 import Link from "next/link";
 import { TransactionFormPopup, type TransactionInput } from "@/components/forms/TransactionFormPopup";
@@ -19,21 +20,34 @@ import { useProcess } from "@/hooks/useProcess";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 export function Transactions() {
-  const { accounts, error, loading, refresh } = useAccounts();
+  const params = useSearchParams();
+  const router = useRouter();
+  const section = parseSection(params.get("section"));
   return <>
     <PageHeader title="Transactions" className="records-heading"/>
-    {error && <p className="records-error" role="alert">{error} {accounts && "Showing previously loaded balances."} <button className="record-secondary" onClick={refresh}>Retry</button></p>}
-    {!accounts && !error && <section className="sheet" role="status">Loading accounts…</section>}
-    {accounts && <AccountTransactions accounts={accounts} balancesUpdating={loading} balancesError={!!error} onRefreshAccounts={refresh}/>}
+    <SectionTabs section={section} onChange={next => {
+      if (next !== section) router.replace("/transactions?section=" + next, {scroll:false});
+    }}/>
+    <SectionTransactions key={section} section={section}/>
   </>;
 }
 
-function AccountTransactions({ accounts, balancesUpdating, balancesError, onRefreshAccounts }: { accounts: BankAccount[]; balancesUpdating: boolean; balancesError: boolean; onRefreshAccounts: () => void }) {
+/** Remount scoped data when switching sections so stale rows and forms cannot leak between tabs. */
+function SectionTransactions({section}: {section: AccountSection}) {
+  const { accounts, error, loading, refresh } = useAccounts(section);
+  return <>
+    {error && <p className="records-error" role="alert">{error} {accounts && "Showing previously loaded balances."} <button className="record-secondary" onClick={refresh}>Retry</button></p>}
+    {!accounts && !error && <section className="sheet" role="status">Loading accounts…</section>}
+    {accounts && <AccountTransactions section={section} accounts={accounts} balancesUpdating={loading} balancesError={!!error} onRefreshAccounts={refresh}/>}
+  </>;
+}
+
+function AccountTransactions({ section, accounts, balancesUpdating, balancesError, onRefreshAccounts }: { section: AccountSection; accounts: BankAccount[]; balancesUpdating: boolean; balancesError: boolean; onRefreshAccounts: () => void }) {
   const params = useSearchParams();
   const requested = Number(params.get("account"));
   const [filter, setFilter] = useState<{ query: number; account: number } | null>(null);
   const accountId = filter?.query === requested ? filter.account : (accounts.some(a => a.bankAccountId === requested) ? requested : 0);
-  const { history, setHistory, error: historyError, refresh: refreshHistory } = useTransactions(accounts.map(account => account.bankAccountId));
+  const { history, setHistory, error: historyError, refresh: refreshHistory } = useTransactions(accounts.map(account => account.bankAccountId), section);
   const { categories, error: categoryError, refresh: refreshCategories } = useCategories();
   const error = historyError || categoryError;
   const [creating, setCreating] = useState(false);
@@ -76,14 +90,14 @@ function AccountTransactions({ accounts, balancesUpdating, balancesError, onRefr
     });
   }
 
-  const visible = history?.filter(t => !accountId || t.bankAccountId === accountId);
+  const visible = history?.filter(t => accounts.some(account => account.bankAccountId === t.bankAccountId) && (!accountId || t.bankAccountId === accountId));
 
   return <>
     <section className="sheet transaction-list">
       <div className="sheet-title records-toolbar">
-        <h2>Saved transactions {visible && "(" + visible.length + ")"}</h2>
+        <h2>{sectionLabel(section)} transactions {visible && "(" + visible.length + ")"}</h2>
         <div className="record-actions">
-          <Link className="record-secondary" href={"/scan" + (accountId ? "?account=" + accountId : "")}>Scan statement</Link>
+          <Link className="record-secondary" href={"/scan?section=" + section + (accountId ? "&account=" + accountId : "")}>Scan statement</Link>
           <button className="record-primary" disabled={!accounts.length || !categories} onClick={() => setCreating(true)}>+ Create transaction</button>
         </div>
       </div>
@@ -110,7 +124,7 @@ function AccountTransactions({ accounts, balancesUpdating, balancesError, onRefr
     {editing && categories && <TransactionFormPopup key={editing.transactionId} initial={editing} accounts={accounts} accountId={editing.bankAccountId} categories={categories} busy={process.busy} onClose={() => setEditing(null)} onSave={update}/>}
     {deleting && <ConfirmDialog title="Delete transaction?" busy={process.busy} onConfirm={remove} onClose={() => setDeleting(null)}>
       <p>Delete this transaction? This cannot be undone.</p>
-      <p>{deleting.affectsBalance ? "The bank balance will automatically reverse this transaction." : "This older transaction did not affect the balance when it was saved, so deleting it will not change the balance."}</p>
+      <p>{deleting.affectsBalance ? "The bank balance will automatically reverse this transaction." : "This transaction was saved without affecting the balance, so deleting it will not change the balance."}</p>
       </ConfirmDialog>}
     <ProcessPopup status={process.status}/>
   </>;

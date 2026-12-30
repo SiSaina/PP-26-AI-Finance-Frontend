@@ -1,7 +1,7 @@
 /** Tests shared formatting and domain-specific transaction fetching. */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { accountLabel, accountReference, accountOptionLabel, formatAmount, formatDate } from "../utils/format.ts";
+import { accountLabel, accountReference, accountMetadata, accountOptionLabel, formatAmount, formatDate } from "../utils/format.ts";
 
 test("shared formatters retain sign, decimal places and date-only values", () => {
   assert.equal(formatAmount(-1234.5), "-1,234.50");
@@ -14,6 +14,9 @@ test("account labels prefer names and distinguish unnamed or duplicate-name acco
   assert.equal(accountLabel(account), "Everyday");
   assert.equal(accountReference(account), "1234 | Account #7");
   assert.equal(accountOptionLabel(account), "Everyday | 1234 | Account #7 (NZD)");
+  const namedBank = {...account, bankName:"ASB", accountType:"Savings"};
+  assert.equal(accountMetadata(namedBank), "ASB | Savings");
+  assert.equal(accountOptionLabel(namedBank), "Everyday | ASB | Savings | 1234 | Account #7 (NZD)");
   assert.equal(accountLabel({...account, accountName: null}), "1234");
   assert.equal(accountLabel({...account, accountName: " ", accountNumber: null}), "Account #7");
   assert.notEqual(accountOptionLabel(account), accountOptionLabel({...account, bankAccountId: 8}));

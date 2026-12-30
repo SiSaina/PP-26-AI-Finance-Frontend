@@ -1,4 +1,8 @@
 /* Shared records and modal styling */
+.section-tabs {display:inline-flex;align-self:flex-start;gap:4px;padding:4px;border:1px solid var(--rule);border-radius:10px;background:var(--panel);margin-bottom:18px}
+.section-tabs button {padding:9px 20px;border-radius:7px;color:var(--grey);font-weight:600;cursor:pointer}
+.section-tabs button[aria-pressed=true] {background:var(--text);color:var(--paper)}
+.section-tabs button:disabled {opacity:.55;cursor:not-allowed}
 .records-heading {align-items:center}
 .record-primary,.record-secondary {
   display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;

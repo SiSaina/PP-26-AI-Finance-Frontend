@@ -2,6 +2,18 @@
 import type { BankAccount } from "@/models/bankAccount";
 import type { ReportRow } from "@/features/reports/utils/reports";
 
+/** Match the backend monthly estimate: positive balance x annual percentage / 1200,
+ * rounded to cents away from zero at the midpoint. Never modify the saved balance here. */
+export function estimatedMonthlyInterest(balance: number, annualRate: number | null | undefined) {
+  if (!Number.isFinite(balance) || balance <= 0 || balance > 1e16 || !annualRate || !Number.isFinite(annualRate) || annualRate <= 0 || annualRate > 100) return 0;
+  // Convert the backend's decimal(18,2) balance and four-decimal percentage
+  // to scaled integers so half-cent rounding is not affected by binary fractions.
+  const cents = BigInt(balance.toFixed(2).replace(".", ""));
+  const scaledRate = BigInt(annualRate.toFixed(4).replace(".", ""));
+  const divisor = BigInt(12000000);
+  return Number((cents * scaledRate + divisor / BigInt(2)) / divisor) / 100;
+}
+
 function accountCurrency(account: BankAccount) {
   return account.currency?.trim().toUpperCase() || "Unspecified currency";
 }

@@ -109,7 +109,7 @@ test("scan uploads the file, then import posts only edited selected rows", async
   Object.assign(rows[0], {selected:true, amount:"-19.99", date:"2026-12-18", description:" Food ", categoryId: 2});
   rows[2].selected = true;
   const remaining = rows.filter(row => row.id !== 2);
-  await financeApi.importTransactions(7, confirmedRows(remaining));
+  await financeApi.importTransactions(7, confirmedRows(remaining), true);
   assert.equal(requests.length, 2);
   assert.ok(requests[1].url.endsWith("/api/transactions/import"));
   for (const request of requests) {
@@ -126,7 +126,7 @@ test("scan uploads the file, then import posts only edited selected rows", async
   }
 });
 
-test("every confirmed income and expense updates the balance and duplicate imports are rejected", async t => {
+test("new and historical imports send explicit balance flags and duplicate imports are rejected", async t => {
   const {financeApi} = await import("../services/finance-api.ts");
   Object.defineProperty(globalThis, "sessionStorage", {configurable:true,value:{getItem:()=>"test-token"}});
   const reviewed = reviewRows(sample,categories);
@@ -143,15 +143,21 @@ test("every confirmed income and expense updates the balance and duplicate impor
     if (options.method === "GET") return Response.json([{bankAccountId:7,balance:50,currency:"NZD"}]);
     return new Response(null,{status:204});
   });
-  // Even a stale caller supplying false flags cannot disable balance updates.
-  await financeApi.importTransactions(7,confirmed.map(row => ({...row, affectsBalance:false})));
+  // The explicitly selected mode overrides stale per-row flags in both directions.
+  await assert.rejects(financeApi.importTransactions(7,confirmed), /Choose an import type/);
+  assert.equal(calls.length,0);
+  await financeApi.importTransactions(7,confirmed.map(row => ({...row, affectsBalance:false})),true);
   assert.deepEqual(calls[0].body,{bankAccountId:7,affectsBalance:true,transactions:confirmed.map(row => ({...row, affectsBalance:true}))});
+  await financeApi.importTransactions(7,confirmed.map(row => ({...row, affectsBalance:true})),false);
+  assert.deepEqual(calls[1].body,{bankAccountId:7,affectsBalance:false,transactions:confirmed.map(row => ({...row, affectsBalance:false}))});
   await financeApi.deleteTransaction(123);
-  assert.equal(calls[1].method,"DELETE");
-  assert.ok(calls[1].url.endsWith("/api/transactions/123"));
+  assert.equal(calls[2].method,"DELETE");
+  assert.ok(calls[2].url.endsWith("/api/transactions/123"));
   assert.equal((await financeApi.accounts()).data[0].balance,50);
-  assert.deepEqual(calls.map(c=>c.method),["POST","DELETE","GET"]);
+  assert.deepEqual(calls.map(c=>c.method),["POST","POST","DELETE","GET"]);
   duplicate = true;
-  await assert.rejects(financeApi.importTransactions(7,confirmed),/Import rows 1 match saved transactions/);
-  assert.equal(calls.length,4);
+  for (const mode of [true,false]) {
+    await assert.rejects(financeApi.importTransactions(7,confirmed,mode),/Import rows 1 match saved transactions/);
+  }
+  assert.equal(calls.length,6);
 });

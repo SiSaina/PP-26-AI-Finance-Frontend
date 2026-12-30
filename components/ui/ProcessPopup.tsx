@@ -4,6 +4,7 @@
 import { useEffect, useRef } from "react";
 
 import { DISPLAY_MS, type ProcessStatus } from "@/models/process";
+import { Icon } from "./Icon";
 
 function ProcessToast({ status }: { status: ProcessStatus }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -20,10 +21,10 @@ function ProcessToast({ status }: { status: ProcessStatus }) {
   }, []);
 
   const pending = status.state === "processing";
-  const title = pending ? "In progress" : status.state === "success" ? "Successful" : "Unsuccessful";
+  const title = pending ? "In progress" : status.state === "success" ? "Success" : "Request failed";
   return <div ref={ref} popover="manual" className={"process-toast " + status.state} style={{ "--toast-duration": DISPLAY_MS + "ms" } as React.CSSProperties}>
     <div className="process-toast-content" role={status.state === "error" ? "alert" : "status"} aria-atomic="true">
-      <span aria-hidden="true" className="process-symbol">{pending ? <span className="process-spinner"/> : status.state === "success" ? "\u2713" : "!"}</span>
+      <span aria-hidden="true" className="process-symbol">{pending ? <span className="process-spinner"/> : status.state === "success" ? <Icon name="check" width={19} height={19}/> : "!"}</span>
       <div className="process-toast-copy">
         <strong>{title}</strong>
         <p>{status.message}</p>

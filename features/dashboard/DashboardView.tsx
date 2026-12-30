@@ -17,7 +17,7 @@ export function Dashboard() {
   const { user, error } = useSession();
   const { appearance, toggleTheme } = useTheme();
   return <>
-    <PageHeader title="Dashboard" className="dash-page-heading" eyebrow="Personal finance / Overview">
+    <PageHeader title="Dashboard" className="dash-page-heading" eyebrow="Everyday finances / Overview">
       <div className="review-tools"><button title="Switch theme" aria-label="Switch theme" onClick={toggleTheme}><Icon name={appearance === "dark" ? "sun" : "moon"}/></button></div>
     </PageHeader>
     {user || error ? <RequireSession><LiveDashboard/></RequireSession> : <section className="sheet dash-welcome">
@@ -35,7 +35,7 @@ function LiveDashboard() {
   const monthLabel = new Intl.DateTimeFormat("en-NZ", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(period.start + "T00:00:00Z"));
   return <div className="live-dashboard">
     <div className="dashboard-toolbar">
-      <div><strong>{monthLabel}</strong>{data && <span>{rows.length} recorded transaction{rows.length !== 1 ? "s" : ""}</span>}</div>
+      <div><strong>Everyday · {monthLabel}</strong>{data && <span>{rows.length} recorded transaction{rows.length !== 1 ? "s" : ""}</span>}</div>
       <div className="dash-filters">
         {balances.length > 1 && <label>Currency<select className="record-select" value={currency} onChange={event => setCurrency(event.target.value)}>{balances.map(balance => <option key={balance.currency}>{balance.currency}</option>)}</select></label>}
         <label>Reporting month<input type="month" value={month} max={today.slice(0, 7)} onChange={event => setMonth(event.target.value)}/></label>
@@ -46,7 +46,7 @@ function LiveDashboard() {
     {loading && <p role="status" className="dash-status">Loading your finances.</p>}
     {error && <p className="records-error" role="alert">{error}{data && " Showing previously loaded data."}</p>}
     {data && !data.accounts.length && <section className="sheet dash-empty-account">
-      <span className="dash-account-icon"><Icon name="wallet"/></span><h2>Add your first bank account</h2>
+      <span className="dash-account-icon"><Icon name="wallet"/></span><h2>Add an Everyday bank account</h2>
       <p>Enter your starting balance to track income, expenses and account balances.</p>
       <div className="record-actions"><Link className="record-primary" href="/accounts">Create account</Link><Link className="record-secondary" href="/support">How to use FinSight AI</Link></div>
     </section>}

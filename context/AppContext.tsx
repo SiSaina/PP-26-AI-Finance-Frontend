@@ -11,6 +11,8 @@ export { accountService } from "@/services/account.service";
 export { transactionService } from "@/services/transaction.service";
 export { categoryService } from "@/services/category.service";
 export { aiService } from "@/services/ai.service";
+/** Download the selected section and period as a backend-generated PDF. */
+export { reportService } from "@/services/report.service";
 
 /** Load owned bank accounts and refresh balances when transactions change. */
 export { useAccounts } from "@/hooks/useAccounts";

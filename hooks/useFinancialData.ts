@@ -2,12 +2,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { accountService } from "@/services/account.service";
-import { transactionService } from "@/services/transaction.service";
-import type { BankAccount } from "@/models/bankAccount";
+import { loadSectionFinancialData } from "@/services/financial-data.service";
+import type { AccountSection, BankAccount } from "@/models/bankAccount";
 import type { Transaction } from "@/models/transaction";
 
-export function useFinancialData() {
+export function useFinancialData(section: AccountSection = "everyday") {
   const [data, setData] = useState<{ accounts: BankAccount[]; transactions: Transaction[] } | null>(null);
   const [error, setError] = useState("");
   const [version, setVersion] = useState(0);
@@ -17,9 +16,8 @@ export function useFinancialData() {
     let active = true;
     async function load() {
       try {
-        const {data: accounts} = await accountService.accounts();
-        const transactions = await transactionService.listHistory(accounts.map(account => account.bankAccountId));
-        if (active) { setData({accounts, transactions}); setError(""); }
+        const result = await loadSectionFinancialData(section);
+        if (active) { setData(result); setError(""); }
       } catch (err) {
         if (active) setError(err instanceof Error ? err.message : "Unable to load your finances.");
       } finally {
@@ -28,7 +26,7 @@ export function useFinancialData() {
     }
     void load();
     return () => { active = false; };
-  }, [version]);
+  }, [section, version]);
 
   return { data, error, loading: loadedVersion !== version, refresh: () => setVersion(v => v + 1) };
 }

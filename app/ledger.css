@@ -27,7 +27,7 @@
 .ledger-rail footer b {background:white;color:black; display:grid; place-items:center; border-radius:50%; width:36px; height:36px;flex-shrink:0}
 .ledger-rail em {display:block;font-style:normal;font-size:12px;color:#aaa}
 .ledger-main {margin-left:var(--rail); padding:clamp(32px,3.5vw,64px) clamp(28px,4vw,80px); min-width:0}
-.review .ledger-main>* {max-width:1440px; margin-inline:auto}
+.review .ledger-main>:not(:where(dialog,[popover])) {max-width:1440px; margin-inline:auto}
 .review-head,.review-tools,.review-tools span,.sheet-title,.sheet-title button,.balance-pair,.balance-pair small,.keys,.ticks,.breakdown,.breakdown li,.entry {display:flex; align-items:center}
 .review-head,.sheet-title,.ticks {justify-content:space-between}
 .review-head {margin-bottom:34px;gap:22px}

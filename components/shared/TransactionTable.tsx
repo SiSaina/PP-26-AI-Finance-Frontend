@@ -1,16 +1,16 @@
 /** Shared transaction table used by saved history and reports. */
 import { DataTable } from "@/components/ui/DataTable";
 import type { BankAccount } from "@/models/bankAccount";
-import type { Transaction } from "@/models/transaction";
+import type { ReportAccount, ReportEntry } from "@/models/report";
 import { accountLabel, formatAmount, formatDate } from "@/utils/format";
 
-type TransactionRow = Transaction & { account?: BankAccount; currency?: string };
+type TransactionRow = ReportEntry & { account?: ReportAccount; currency?: string };
 
-export function TransactionTable({ rows, accounts = [], onEdit, onDelete, report = false, emptyMessage = "No transactions found." }: {
-  rows: TransactionRow[];
+export function TransactionTable<Row extends TransactionRow>({ rows, accounts = [], onEdit, onDelete, report = false, emptyMessage = "No transactions found." }: {
+  rows: Row[];
   accounts?: BankAccount[];
-  onEdit?: (row: Transaction) => void;
-  onDelete?: (row: Transaction) => void;
+  onEdit?: (row: Row) => void;
+  onDelete?: (row: Row) => void;
   report?: boolean;
   emptyMessage?: string;
 }) {

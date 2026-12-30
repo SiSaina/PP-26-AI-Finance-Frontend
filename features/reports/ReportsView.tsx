@@ -10,6 +10,11 @@ import { Icon } from "@/components/ui/Icon";
 import { shiftPeriod, exportReportPdf } from "@/context/AppContext";
 import { ReportPrint } from "@/features/reports/components/ReportPrint";
 import { formatAmount as amount, formatDate as dateLabel } from "@/utils/format";
+import { useState } from "react";
+import { SectionTabs } from "@/components/shared/SectionTabs";
+import { sectionLabel, type AccountSection } from "@/models/bankAccount";
+import { reportService } from "@/context/AppContext";
+import { reportPdfTitle } from "./utils/report-pdf";
 
 
 export function ReportsView() {
@@ -19,12 +24,47 @@ export function ReportsView() {
     <p>Sign in to view reports based on your saved transactions.</p>
     <Link className="record-primary" href="/login">Log in</Link>
   </section>;
-  return <RequireSession><ReportContent/></RequireSession>;
+  return <RequireSession><SectionReports/></RequireSession>;
 }
 
-function ReportContent() {
+function SectionReports() {
+  const [section, setSection] = useState<AccountSection>("everyday");
+  return <>
+    <SectionTabs section={section} onChange={setSection}/>
+    <ReportContent key={section} section={section}/>
+  </>;
+}
+
+function ReportContent({section}: {section: AccountSection}) {
   const { mode, setMode, accountId, setAccountId, data, error, loading, refresh, today, period,
-    currentPeriod, partial, changePeriod, setWeeklyAnchor, rows, totals, expenseSummaries, canExport } = useReport();
+    currentPeriod, partial, changePeriod, setWeeklyAnchor, rows, totals, expenseSummaries, canExport } = useReport(section);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
+
+  async function downloadPdf() {
+    setExportError("");
+    if (accountId) {
+      // The server export covers the entire section; keep account-specific printing available.
+      exportReportPdf(mode, period, section);
+      return;
+    }
+    setExporting(true);
+    try {
+      const {data: pdf} = await reportService.exportPdf(section, mode, period.start);
+      const url = URL.createObjectURL(pdf);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = reportPdfTitle(mode, period, section) + ".pdf";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+    } catch (err) {
+      setExportError(err instanceof Error ? err.message : "Unable to export the PDF. Please try again.");
+    } finally {
+      setExporting(false);
+    }
+  }
 
   return <div className="financial-report">
     <section className="sheet report-controls">
@@ -43,21 +83,22 @@ function ReportContent() {
       </div>
       <div className="report-filter">
         <label>Account<select className="record-select" value={accountId} onChange={e => setAccountId(Number(e.target.value))}>
-          <option value={0}>All accounts</option>
+          <option value={0}>All {sectionLabel(section)} accounts</option>
           <AccountOptions accounts={data?.accounts ?? []}/>
         </select></label>
         <button className="record-secondary" disabled={loading} onClick={refresh}>Refresh</button>
-        <button className="record-primary" disabled={!canExport} onClick={() => exportReportPdf(mode,period)} title="Open the print dialog and choose Save as PDF">Export PDF</button>
+        <button className="record-primary" disabled={!canExport || exporting} onClick={() => void downloadPdf()} title={accountId ? "Open the print dialog and choose Save as PDF" : "Download the PDF for this section and period"}>{exporting ? "Exporting..." : "Export PDF"}</button>
       </div>
     </section>
+    {exportError && <p role="alert" className="records-error">{exportError}</p>}
     <div className="report-period-heading">
-      <div><h2>{dateLabel(period.start)} – {dateLabel(period.end)}</h2>
+      <div><h2>{sectionLabel(section)} · {dateLabel(period.start)} - {dateLabel(period.end)}</h2>
         <p>{mode === "weekly" ? "Monday to Sunday" : "Calendar month"}{partial ? " · In progress, through " + dateLabel(today) : " · Completed period"}</p></div>
       {mode === "weekly" && <button className="record-secondary" onClick={() => setWeeklyAnchor(today)}>Current week</button>}
     </div>
     {loading && <p role="status">Loading transactions…</p>}
     {error && <p role="alert" className="records-error">{error} {data && "Previously loaded data is displayed below."}</p>}
-    {data && !data.accounts.length && <section className="sheet"><h2>No accounts yet</h2><p className="records-empty">Add a bank account to start tracking your reports.</p><Link href="/accounts" className="record-secondary">Go to accounts</Link></section>}
+    {data && !data.accounts.length && <section className="sheet"><h2>No {sectionLabel(section)} accounts yet</h2><p className="records-empty">Add a bank account to start tracking your reports.</p><Link href="/accounts" className="record-secondary">Go to accounts</Link></section>}
     {totals.map(total => <section key={total.currency} className="sheet report-summary">
       <span className="report-currency">{total.currency}</span>
       <div><small><Icon name="wallet" width="16"/> Current bank balance</small><strong>{amount(total.balance)}</strong></div>
@@ -65,7 +106,7 @@ function ReportContent() {
       <div><small><Icon name="arrow-up-right" width="16"/> Expenses</small><strong>{amount(total.expenses)}</strong></div>
       <div><small>Net cash flow</small><strong>{total.net > 0 ? "+" : ""}{amount(total.net)}</strong></div>
     </section>)}
-    {totals.length > 0 && <p className="report-footnote">The current bank balance comes from the saved bank accounts. Income and expenses include all recorded activity in the selected period, including any older entries saved before automatic balance tracking became mandatory. Refresh to load the latest balance.</p>}
+    {totals.length > 0 && <p className="report-footnote">The current bank balance comes from the saved bank accounts. Income and expenses include all recorded activity in the selected period, including historical imports that did not change the saved balance. Refresh to load the latest balance.</p>}
     {data && data.accounts.length > 0 && (mode === "weekly" ?
       <section className="sheet"><div className="sheet-title"><h2>Weekly transactions ({rows.length})</h2></div><TransactionTable report emptyMessage="No transactions in this period." rows={rows}/></section> :
       <>
@@ -86,6 +127,6 @@ function ReportContent() {
         <section className="sheet"><div className="sheet-title"><h2>Monthly income</h2></div><TransactionTable report emptyMessage="No transactions in this period." rows={rows.filter(row => row.amount > 0)}/></section>
       </>)}
     {data && data.accounts.length > 0 && <p className="report-footnote">Calculated from saved positive and negative transaction amounts. Monthly groups use recorded categories and recognisable rent or electricity descriptions. Transfers are not identified separately by the backend. Figures represent cash flow for the selected period.</p>}
-    {canExport && data && <ReportPrint mode={mode} period={period} today={today} accounts={data.accounts} accountId={accountId} rows={rows} totals={totals} expenseSummaries={expenseSummaries}/>}
+    {canExport && data && <ReportPrint section={section} mode={mode} period={period} today={today} accounts={data.accounts} accountId={accountId} rows={rows} totals={totals} expenseSummaries={expenseSummaries}/>}
   </div>;
 }

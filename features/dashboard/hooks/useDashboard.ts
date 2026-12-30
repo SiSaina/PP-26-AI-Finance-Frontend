@@ -8,7 +8,7 @@ import { reportPeriod, reportRows, reportTotals, todayInNewZealand } from "@/fea
 import { cashFlowGroups, chartCategories } from "../utils/dashboard-metrics";
 
 export function useDashboard() {
-  const {data, error, loading, refresh} = useFinancialData();
+  const {data, error, loading, refresh} = useFinancialData("everyday");
   const today = todayInNewZealand();
   const [monthChoice, setMonth] = useState("");
   const [currencyChoice, setCurrency] = useState("");

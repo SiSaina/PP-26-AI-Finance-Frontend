@@ -9,12 +9,16 @@ export async function testCompatibility() {
     "/api/auth/me": ["get"],
     "/api/accounts": ["get", "post"],
     "/api/accounts/{id}": ["get", "put", "delete"],
+    "/api/accounts/{id}/section": ["put"],
+    "/api/reports": ["get"],
+    "/api/reports/export": ["get"],
     "/api/transactions": ["get", "post"],
     "/api/transactions/categories": ["get", "post"],
     "/api/transactions/categories/{id}": ["put", "delete"],
     "/api/transactions/import": ["post"],
     "/api/transactions/{id}": ["put", "delete"],
     "/api/ai/extract": ["post"],
+    "/api/ai/extract/batch": ["post"],
   };
   const { status, data } = await request<{ paths: Record<string, Record<string, unknown>> }>("/openapi/v1.json");
   const checks = Object.entries(routes).flatMap(([path, methods]) =>

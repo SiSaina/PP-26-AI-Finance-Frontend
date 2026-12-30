@@ -6,10 +6,13 @@ import { useEffect, useRef, useState } from "react";
 import { accountService, categoryService, transactionService, aiService, reviewRows, confirmedRows, useExtractionSettings, detectCategory, readCategoryRules } from "@/context/AppContext";
 import type { ReviewRow } from "@/features/scan/utils/statement-review";
 import type { CategoryMatch } from "@/features/categories/utils/category-rules";
-import type { BankAccount } from "@/models/bankAccount";
+import { parseSection, type BankAccount } from "@/models/bankAccount";
 import type { Category } from "@/models/category";
-import type { ImageExtractionResponse } from "@/models/api";
+import { validateImageBatch } from "@/utils/image-batch";
+import type { ImageBatchExtractionResponse } from "@/models/api";
 
+
+export type ImportMode = "new" | "historical";
 
 export function useStatementScan() {
   const { userId } = useUser();
@@ -17,13 +20,14 @@ export function useStatementScan() {
   const [accounts, setAccounts] = useState<BankAccount[] | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [accountId, setAccountId] = useState(0);
-  const [file, setFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState("");
-  const [result, setResult] = useState<ImageExtractionResponse | null>(null);
+  const [uploads, setUploads] = useState<{ file: File; previewUrl: string }[]>([]);
+  const uploadedRef = useRef<typeof uploads>([]);
+  const [result, setResult] = useState<ImageBatchExtractionResponse | null>(null);
   const [rows, setRows] = useState<(ReviewRow & { source?: CategoryMatch["source"] | "manual" })[]>([]);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
-  const [saved, setSaved] = useState(0);
+  const [importMode, setImportMode] = useState<ImportMode | null>(null);
+  const [saved, setSaved] = useState<{ count: number; mode: ImportMode } | null>(null);
   const [balanceRefreshError, setBalanceRefreshError] = useState("");
   const picker = useRef<HTMLInputElement>(null);
   const account = accounts?.find(a => a.bankAccountId === accountId);
@@ -33,50 +37,64 @@ export function useStatementScan() {
 
   useEffect(() => {
     let active = true;
-    const requested = Number(new URLSearchParams(window.location.search).get("account"));
-    Promise.all([accountService.accounts(), categoryService.categories()]).then(([bank, options]) => {
+    const params = new URLSearchParams(window.location.search);
+    const requested = Number(params.get("account"));
+    const section = params.has("section") ? parseSection(params.get("section")) : undefined;
+    Promise.all([accountService.accounts(section), categoryService.categories()]).then(([bank, options]) => {
       if (!active) return;
-      setAccounts(bank.data);
+      const scoped = section ? bank.data.filter(account => account.section === section) : bank.data;
+      setAccounts(scoped);
       setCategories(options.data);
-      if (bank.data.some(a => a.bankAccountId === requested)) setAccountId(requested);
-      else if (bank.data.length === 1) setAccountId(bank.data[0].bankAccountId);
+      if (scoped.some(a => a.bankAccountId === requested)) setAccountId(requested);
+      else if (scoped.length === 1) setAccountId(scoped[0].bankAccountId);
     }).catch(err => { if (active) setError(err.message); });
     return () => { active = false; };
   }, []);
 
-  useEffect(() => {
-    if (!previewUrl) return;
-    return () => URL.revokeObjectURL(previewUrl);
-  }, [previewUrl]);
+  // Release previews when removed, reset or the page unmounts.
+  useEffect(() => () => uploadedRef.current.forEach(upload => URL.revokeObjectURL(upload.previewUrl)), []);
+
+  function replaceUploads(next: typeof uploads) {
+    uploadedRef.current.filter(upload => !next.includes(upload)).forEach(upload => URL.revokeObjectURL(upload.previewUrl));
+    uploadedRef.current = next;
+    setUploads(next);
+  }
 
   function reset() {
-    setFile(null);
-    setPreviewUrl("");
+    replaceUploads([]);
     setResult(null);
     setRows([]);
+    setImportMode(null);
     setError("");
-    setSaved(0);
+    setSaved(null);
     if (picker.current) picker.current.value = "";
   }
 
-  function choose(image: File) {
-    setSaved(0);
+  function choose(images: File[]) {
+    if (busy || result || !images.length) return;
+    setSaved(null);
     setError("");
-    if (!["image/jpeg", "image/png", "image/webp"].includes(image.type) || !image.size || image.size > 10 * 1024 * 1024) {
-      reset();
-      setError("Choose a non-empty PNG, JPEG or WebP image up to 10 MB.");
-      return;
+    try {
+      validateImageBatch([...uploadedRef.current.map(upload => upload.file), ...images]);
+      replaceUploads([...uploadedRef.current, ...images.map(file => ({file, previewUrl: URL.createObjectURL(file)}))]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Invalid screenshot batch.");
     }
-    setFile(image);
-    setPreviewUrl(URL.createObjectURL(image));
+    if (picker.current) picker.current.value = "";
+  }
+
+  function removeImage(index: number) {
+    if (busy || result) return;
+    replaceUploads(uploadedRef.current.filter((_, i) => i !== index));
+    setError("");
   }
 
   async function scan() {
-    if (!file || !account || busy || result || !credentials) return;
+    if (!uploads.length || !account || busy || result || !credentials) return;
     setError("");
-    setBusy("Scanning screenshot…");
+    setBusy("Scanning " + uploads.length + " screenshot(s). Larger batches may take several minutes.");
     try {
-      const { data } = await aiService.extract(accountId, file, credentials);
+      const { data } = await aiService.extractBatch(accountId, uploads.map(upload => upload.file), credentials);
       if (data.bankAccountId !== accountId) throw new Error("The scan returned a different account. Please try again.");
       const rules = readCategoryRules(userId);
       // Rules override the AI's category suggestion before the user reviews the row.
@@ -84,6 +102,7 @@ export function useStatementScan() {
         const match = detectCategory(row.description, row.suggestion, categories, rules);
         return {...row, categoryId:match.categoryId, suggestion:match.name, source:match.source};
       }));
+      setImportMode(null);
       setResult(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Scan failed. Try again.");
@@ -108,11 +127,12 @@ export function useStatementScan() {
     if (busy || !result || result.bankAccountId !== accountId) return;
     setError("");
     try {
+      if (!importMode) throw new Error("Choose an import type before saving.");
       const selected = confirmedRows(rows);
       setBusy("Importing transactions…");
-      await transactionService.importTransactions(accountId, selected);
+      await transactionService.importTransactions(accountId, selected, importMode === "new");
       reset();
-      setSaved(selected.length);
+      setSaved({ count: selected.length, mode: importMode });
       // The import has committed. A failed balance refresh must not make it appear unsaved.
       await refreshBalances();
     } catch (err) {
@@ -122,8 +142,10 @@ export function useStatementScan() {
 
   async function refreshBalances() {
     try {
-      const {data} = await accountService.accounts();
-      setAccounts(data);
+      const params = new URLSearchParams(window.location.search);
+      const section = params.has("section") ? parseSection(params.get("section")) : undefined;
+      const {data} = await accountService.accounts(section);
+      setAccounts(section ? data.filter(account => account.section === section) : data);
       setBalanceRefreshError("");
     } catch (err) {
       setBalanceRefreshError("Transactions were imported, but the latest balances could not be loaded. " + (err instanceof Error ? err.message : "Refresh to try again."));
@@ -131,7 +153,7 @@ export function useStatementScan() {
   }
 
   function selectAccount(id: number) {
-    setAccountId(id); setSaved(0); setError("");
+    setAccountId(id); setSaved(null); setError("");
   }
 
   function selectAll(selected: boolean) {
@@ -149,9 +171,9 @@ export function useStatementScan() {
   }
 
   return {
-    credentials, accounts, categories, accountId, file, previewUrl, result, rows, busy, error, saved,
-    balanceRefreshError, picker, account, count, importOrder, reset, choose, scan, edit, importSelected,
-    selectAccount, selectAll, removeRow, retryBalanceRefresh,
+    credentials, accounts, categories, accountId, uploads, result, rows, busy, error, saved,
+    balanceRefreshError, picker, account, count, importOrder, reset, choose, removeImage, scan, edit, importSelected,
+    importMode, setImportMode, selectAccount, selectAll, removeRow, retryBalanceRefresh,
   };
 }
 

@@ -1,14 +1,16 @@
 /** Renders the printable financial report layout for PDF export. */
 import { APP_NAME } from "../../../config/brand.ts";
 import { accountLabel, formatAmount as money, formatDate as dateLabel } from "../../../utils/format.ts";
-import type { BankAccount } from "@/models/bankAccount";
+import type { ReportAccount } from "@/models/report";
+import type { AccountSection } from "@/models/bankAccount";
 import type { ReportMode, ReportPeriod, ReportRow, monthlyExpenses, reportTotals } from "@/features/reports/utils/reports";
 
 type PrintReportProps = {
+  section?: AccountSection;
   mode: ReportMode;
   period: ReportPeriod;
   today: string;
-  accounts: BankAccount[];
+  accounts: ReportAccount[];
   accountId: number;
   rows: ReportRow[];
   totals: ReturnType<typeof reportTotals>;
@@ -17,13 +19,14 @@ type PrintReportProps = {
 
 
 /** Keep the portable report independent of the interactive page, theme and expanded sections. */
-export function ReportPrint({mode, period, today, accounts, accountId, rows, totals, expenseSummaries}: PrintReportProps) {
+export function ReportPrint({section, mode, period, today, accounts, accountId, rows, totals, expenseSummaries}: PrintReportProps) {
   const selected = accounts.find(account => account.bankAccountId === accountId);
   const title = mode === "weekly" ? "Weekly financial report" : "Monthly financial report";
   return <article className="report-print" aria-label={title}>
     <header>
       <p className="print-brand">{APP_NAME}</p>
       <h1>{title}</h1>
+      {section && <p>Section: {section === "salary" ? "Salary" : "Everyday"}</p>}
       <p>{dateLabel(period.start)} - {dateLabel(period.end)}</p>
       <p>Account: {selected ? `${accountLabel(selected)} (${selected.currency || "Unspecified currency"})` : "All accounts"}</p>
       <p>{period.end >= today ? `In progress, through ${dateLabel(today)}` : "Completed period"} | Exported {dateLabel(today)}</p>
@@ -36,7 +39,7 @@ export function ReportPrint({mode, period, today, accounts, accountId, rows, tot
         <td>{total.currency}</td><td className="print-number">{money(total.balance)}</td><td className="print-number">{money(total.income)}</td><td className="print-number">{money(total.expenses)}</td><td className="print-number">{money(total.net)}</td>
       </tr>)}</tbody>
     </table> : <p>No bank accounts available.</p>}
-    {totals.length > 0 && <p className="print-note print-balance-note">Current bank balance is the saved account balance when the report data was loaded, not a historical closing balance for the selected period. Income and expenses include any older entries saved before automatic balance tracking became mandatory.</p>}
+    {totals.length > 0 && <p className="print-note print-balance-note">Current bank balance is the saved account balance when the report data was loaded, not a historical closing balance for the selected period. Income and expenses include historical imports that did not change the saved balance.</p>}
 
     {mode === "monthly" && expenseSummaries.map(({currency, groups}) => <section key={currency}>
       <h2>Monthly spending breakdown - {currency}</h2>

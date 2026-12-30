@@ -29,20 +29,24 @@ function getApiOrigin() {
   return localOrigin;
 }
 
-export async function request<T>(path: string, method = "GET", body?: object) {
+export async function request<T>(path: string, method = "GET", body?: object, format: "json" | "pdf" = "json") {
   const anonymous = ["/api/auth/login", "/api/auth/register", "/openapi/v1.json", "/diagnostics/database"].includes(path);
   const token = anonymous ? null : sessionStorage.getItem(sessionKey);
   const apiOrigin = await getApiOrigin();
-  const headers = new Headers({ Accept: "application/json" });
+  const headers = new Headers({ Accept: format === "pdf" ? "application/pdf" : "application/json" });
   if (token) headers.set("Authorization", "Bearer " + token);
   const payload = body instanceof FormData ? body : JSON.stringify(body);
   if (typeof payload === "string") headers.set("Content-Type", "application/json");
 
+  const isExtraction = path === "/api/ai/extract" || path === "/api/ai/extract/batch";
+  // Batch extraction is sequential on the backend (up to 90 seconds per screenshot).
+  const timeout = path === "/api/ai/extract/batch" && body instanceof FormData
+    ? 30000 + 105000 * body.getAll("Images").length : isExtraction ? 105000 : 30000;
   let response: Response;
   try {
     response = await fetch(apiOrigin + path, {
       method, headers, body: payload, cache: "no-store", redirect: "error",
-      signal: AbortSignal.timeout(path === "/api/ai/extract" ? 105000 : 30000),
+      signal: AbortSignal.timeout(timeout),
     });
   } catch (error) {
     localOrigin = undefined;
@@ -61,14 +65,18 @@ export async function request<T>(path: string, method = "GET", body?: object) {
       throw new Error("The backend does not support this category write operation yet. " + status);
     if (method === "PUT" && /^\/api\/transactions\/\d+$/.test(path) && response.status === 405)
       throw new Error("The backend does not support editing saved transactions yet. " + status);
-    if (response.status === 429 && path !== "/api/ai/extract") throw new Error("Too many attempts. Try again in one minute.");
+    if (response.status === 429 && !isExtraction) throw new Error("Too many attempts. Try again in one minute.");
     if (path === "/diagnostics/database" && json)
       throw new Error((await response.json()).message || status);
-    if (response.status >= 500 && path !== "/api/ai/extract")
+    if (response.status >= 500 && !isExtraction)
       throw new Error(status + " Check the backend logs, SQL Server and database migrations.");
     const problem = json ? await response.json().catch(() => null) : null;
     const messages = Object.values(problem?.errors ?? {}).flat().join(" ");
     throw new Error(status + " " + (messages || problem?.detail || problem?.title || response.statusText));
+  }
+  if (format === "pdf") {
+    if (!response.headers.get("content-type")?.includes("application/pdf")) throw new Error(status + " Expected PDF.");
+    return { status, data: await response.blob() as T };
   }
   if (response.status !== 204 && !json) throw new Error(status + " Expected JSON.");
   const data: T = response.status === 204 ? undefined : await response.json();

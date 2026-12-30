@@ -2,7 +2,7 @@
 import type { BankAccount } from "./bankAccount";
 import type { Transaction } from "./transaction";
 
-export type BankAccountRequest = Pick<BankAccount, "accountName" | "accountNumber" | "balance" | "currency">;
+export type BankAccountRequest = Pick<BankAccount, "accountName" | "accountNumber" | "accountType" | "bankName" | "savingsInterestRate" | "balance" | "currency" | "section">;
 export type TransactionEntryInput = Pick<Transaction, "date" | "description" | "amount" | "categoryId">;
 export type TransactionEntryRequest = TransactionEntryInput & { affectsBalance?: boolean | null };
 export type TransactionCreateRequest = TransactionEntryRequest & { bankAccountId: number };
@@ -37,5 +37,26 @@ export type ImageExtractionResponse = {
   transactions: ExtractedTransaction[];
   detectedBalance: number | null;
   detectedCurrency: string | null;
+  warnings: string[];
+};
+
+/** Source metadata is retained for combined screenshot reviews. */
+export type ImageBatchSource = {
+  imageId: number;
+  imageNumber: number;
+  detectedBalance: number | null;
+  detectedCurrency: string | null;
+};
+
+export type BatchExtractedTransaction = ExtractedTransaction & {
+  imageId: number;
+  imageNumber: number;
+  possibleDuplicate: boolean;
+};
+
+export type ImageBatchExtractionResponse = {
+  bankAccountId: number;
+  images: ImageBatchSource[];
+  transactions: BatchExtractedTransaction[];
   warnings: string[];
 };

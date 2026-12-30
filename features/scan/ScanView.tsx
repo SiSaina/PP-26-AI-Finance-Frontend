@@ -27,10 +27,11 @@ function StatementForm() {
       <p>Choose where your transactions will be saved before scanning.</p>
       <Link href="/accounts">Create an account →</Link>
     </section>}
-    {saved > 0 && <section className="sheet" role="status">
-      <h2>Imported {saved} transaction{saved === 1 ? "" : "s"} into account #{accountId}.</h2>
-      {account && !balanceRefreshError && !busy && <p>Updated bank balance: {formatAmount(account.balance)} {account.currency}</p>}
-      <Link href={"/transactions?account=" + accountId}>View saved transactions →</Link>
+    {saved && <section className="sheet" role="status">
+      <h2>Imported {saved.count} transaction{saved.count === 1 ? "" : "s"} into account #{accountId}.</h2>
+      <p>{saved.mode === "historical" ? "Historical transactions saved without changing the account balance." : "New transactions saved with their balance effects."}</p>
+      {account && !balanceRefreshError && !busy && <p>Current bank balance: {formatAmount(account.balance)} {account.currency}</p>}
+      <Link href={"/transactions?section=" + (account?.section ?? "everyday") + "&account=" + accountId}>View saved transactions →</Link>
     </section>}
     {balanceRefreshError && <div className="scan-feedback" role="alert">{balanceRefreshError} <button disabled={!!busy} onClick={retryBalanceRefresh}>Refresh balances</button></div>}
     {!!accounts?.length && <fieldset disabled={!!busy} className="scan-layout">

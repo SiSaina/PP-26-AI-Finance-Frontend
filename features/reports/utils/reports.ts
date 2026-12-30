@@ -1,6 +1,5 @@
 /** Calculates reporting periods, filters transactions and groups real financial totals. */
-import type { BankAccount } from "@/models/bankAccount";
-import type { Transaction } from "@/models/transaction";
+import type { ReportAccount, ReportEntry } from "@/models/report";
 
 export type ReportMode = "weekly" | "monthly";
 export type ReportPeriod = { start: string; end: string };
@@ -47,10 +46,10 @@ export function shiftPeriod(mode: ReportMode, period: ReportPeriod, direction: n
   return iso(date);
 }
 
-export type ReportRow = Transaction & { account: BankAccount; currency: string };
+export type ReportRow = ReportEntry & { account: ReportAccount; currency: string };
 
 /** Retain only dates in the period and owned accounts included in the report. */
-export function reportRows(transactions: Transaction[], accounts: BankAccount[], period: ReportPeriod, today: string, accountId = 0): ReportRow[] {
+export function reportRows(transactions: ReportEntry[], accounts: ReportAccount[], period: ReportPeriod, today: string, accountId = 0): ReportRow[] {
   const lookup = new Map(accounts.map(account => [account.bankAccountId, account]));
   return transactions.flatMap(transaction => {
     const account = lookup.get(transaction.bankAccountId);
@@ -61,7 +60,7 @@ export function reportRows(transactions: Transaction[], accounts: BankAccount[],
 }
 
 /** Sum current saved account balances and period cash flow separately by currency. */
-export function reportTotals(rows: ReportRow[], accounts: BankAccount[], accountId = 0) {
+export function reportTotals(rows: ReportRow[], accounts: ReportAccount[], accountId = 0) {
   const totals = new Map<string, { currency: string; balance: number; income: number; expenses: number }>();
   for (const account of accounts) {
     if (accountId && account.bankAccountId !== accountId) continue;
@@ -86,7 +85,7 @@ export const expenseGroups = ["Everyday expenses", "Rent", "Electricity", "Other
 export type ExpenseGroup = typeof expenseGroups[number];
 
 /** Group by category. Use descriptions only to identify rent and power in broad/uncategorised categories. */
-export function expenseGroup(row: Transaction): ExpenseGroup {
+export function expenseGroup(row: ReportEntry): ExpenseGroup {
   const category = row.category?.name.trim().toLowerCase().replace(/[_-]/g, " ") ?? "";
   const description = row.description?.toLowerCase() ?? "";
   if (/\brent\b/.test(category)) return "Rent";

@@ -1,11 +1,12 @@
 /** Prepares extracted statements for editing and validates selected import rows. */
 import type { Category } from "@/models/category";
-import type { ExtractedTransaction } from "@/models/api";
+import type { ExtractedTransaction, BatchExtractedTransaction } from "@/models/api";
 
 /** Keep incomplete edits as strings until the user confirms a selection. */
-export function reviewRows(transactions: ExtractedTransaction[], categories: Category[]) {
+export function reviewRows(transactions: (ExtractedTransaction & Partial<Pick<BatchExtractedTransaction, "imageId" | "imageNumber" | "possibleDuplicate">>)[], categories: Category[]) {
   return transactions.map((entry, id) => ({
     id, selected: false,
+    imageId: entry.imageId ?? null, imageNumber: entry.imageNumber ?? null, possibleDuplicate: entry.possibleDuplicate ?? false,
     date: entry.date?.slice(0, 10) ?? "",
     amount: entry.amount?.toString() ?? "",
     description: entry.description ?? "",
