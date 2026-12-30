@@ -13,6 +13,8 @@ export { categoryService } from "@/services/category.service";
 export { aiService } from "@/services/ai.service";
 /** Download the selected section and period as a backend-generated PDF. */
 export { reportService } from "@/services/report.service";
+/** Record salary, configure allocation plans, confirm internal transfers and export salary reports. */
+export { salaryService } from "@/services/salary.service";
 
 /** Load owned bank accounts and refresh balances when transactions change. */
 export { useAccounts } from "@/hooks/useAccounts";

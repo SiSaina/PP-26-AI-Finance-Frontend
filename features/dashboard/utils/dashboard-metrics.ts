@@ -10,7 +10,7 @@ export function cashFlowGroups(rows: ReportRow[], period: ReportPeriod, today: s
   }));
   for (const row of rows) {
     const date = row.date.slice(0, 10);
-    if (date < period.start || date > period.end || date > today) continue;
+    if (row.isTransferPrincipal || date < period.start || date > period.end || date > today) continue;
     const group = groups[Math.floor((Number(date.slice(8, 10)) - 1) / 7)];
     if (!group) continue;
     const cents = Math.round(Math.abs(row.amount) * 100);

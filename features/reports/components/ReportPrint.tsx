@@ -55,11 +55,11 @@ export function ReportPrint({section, mode, period, today, accounts, accountId, 
       <thead><tr><th>Date</th><th>Description</th><th>Account</th><th>Category</th><th className="print-number">Amount</th></tr></thead>
       <tbody>{rows.map(row => <tr key={row.transactionId}>
         <td>{dateLabel(row.date)}</td><td>{row.description || "No description"}</td>
-        <td>{accountLabel(row.account)}</td><td>{row.category?.name || "Uncategorised"}</td>
+        <td>{accountLabel(row.account)}</td><td>{row.isTransferPrincipal?"Internal transfer":row.category?.name || "Uncategorised"}</td>
         <td className="print-number">{row.amount > 0 ? "+" : ""}{money(row.amount)} {row.currency}</td>
       </tr>)}</tbody>
     </table> : <p>No transactions in this period.</p>}
-    <p className="print-note">Calculated from saved positive and negative transaction amounts. Monthly groups use recorded categories and recognisable rent or electricity descriptions. Transfers are not identified separately by the backend. Currencies are reported separately.</p>
+    <p className="print-note">Internal transfer principal is excluded from income and expenses; transfer fees remain expenses. Monthly groups use recorded categories and recognisable rent or electricity descriptions. Currencies are reported separately.</p>
   </article>;
 }
 

@@ -99,10 +99,23 @@ export const optionalGuides: SupportGuide[] = [
       "Open Reports and choose Weekly report or Monthly report.",
       "Select a week or month and optionally filter by account. Weekly reports run Monday to Sunday.",
       "Review income, expenses and current balance. Monthly reports group spending into categories such as rent, electricity and everyday expenses.",
-      "Select Export PDF, then choose Save as PDF in the browser print dialog.",
+      "Select Export PDF to download a section report. An individual account report opens the browser print dialog to Save as PDF.",
     ],
     href: "/reports",
     action: "View reports",
+  },
+  {
+    title: "Manage and allocate your salary",
+    description: "Plan how your salary is distributed and confirm actual transfers across accounts.",
+    steps: [
+      "Create a receiving bank account in the Salary section and any destination accounts you need, each with its actual currency.",
+      "Open Salary management, then Allocation rules. Assign percentages to destination accounts and save. Any unallocated percentage stays with the source.",
+      "In Payments, record a new deposit or link an existing salary transaction to avoid counting it twice.",
+      "Open Planned vs actual and confirm each transfer only after it has actually happened. Enter the principal sent, received amount and any additional fee. If both balances already include the transfer, choose historical recording.",
+      "Review the Transfers history and select Salary reports to export weekly or monthly allocation PDFs.",
+    ],
+    href: "/salary",
+    action: "Open Salary management",
   },
 ];
 

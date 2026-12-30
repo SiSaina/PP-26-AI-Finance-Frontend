@@ -5,10 +5,11 @@ import type { Transaction } from "./transaction";
 export type ReportAccount = Pick<BankAccount, "bankAccountId" | "accountName" | "bankName" | "accountType" | "currency" | "balance"> &
   Partial<Pick<BankAccount, "accountNumber">>;
 
-export type ReportTransaction = Pick<Transaction, "bankAccountId" | "transactionId" | "date" | "amount" | "description"> & {category: string | null};
+export type ReportTransaction = Pick<Transaction, "bankAccountId" | "transactionId" | "date" | "amount" | "description" | "isTransferPrincipal"> & {category: string | null};
 export type ReportCurrency = {
   currency: string; currentBalance: number; income: number; expenses: number;
   netCashFlow: number; transactionCount: number; spendingByCategory: Record<string, number>;
+  transfersIn: number; transfersOut: number;
 };
 export type FinancialReportResponse = {
   section: AccountSection; period: "weekly" | "monthly"; startDate: string; endDate: string; throughDate: string;

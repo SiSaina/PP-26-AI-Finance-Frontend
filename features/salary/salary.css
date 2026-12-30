@@ -1,0 +1,28 @@
+/* Monochrome salary tables, navigation, summaries and forms. */
+.salary-stack {display:grid;gap:18px;min-width:0}
+.salary-nav {display:flex;flex-wrap:wrap;gap:5px;border:1px solid var(--rule);border-radius:12px;background:var(--panel);padding:5px}
+.salary-nav a {padding:11px 14px;border-radius:8px;color:var(--grey);font-weight:600;font-size:13px}
+.salary-nav a[aria-current=page] {background:var(--text);color:var(--paper)}
+.salary-nav a:hover:not([aria-current=page]) {background:var(--soft)}
+.salary-heading {font-size:20px;font-weight:700;letter-spacing:-.04em}
+.salary-muted {color:var(--grey);font-size:13px;line-height:1.5}
+.salary-block {display:block;margin-top:4px}
+.salary-summary-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.salary-summary {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.salary-summary h3,.salary-summary>small {grid-column:1/-1;color:var(--grey)}
+.salary-summary div small {display:block;color:var(--grey);margin-bottom:5px}
+.salary-summary strong {display:block;font-weight:700;font-size:clamp(16px,2vw,25px);letter-spacing:-.03em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.salary-status {display:inline-block;border:1px solid var(--rule);border-radius:20px;padding:5px 10px;font-size:12px;white-space:nowrap}
+.salary-totals {display:flex;flex-wrap:wrap;gap:15px;padding-top:16px;border-top:1px solid var(--rule);font-size:12px;color:var(--grey)}
+.salary-totals b {color:var(--text)}
+.salary-field {display:grid;gap:6px;font-size:13px;font-weight:600;min-width:0}
+.salary-rule-row {display:grid;grid-template-columns:minmax(160px,1fr) minmax(100px,150px) auto;gap:10px;align-items:end}
+.salary-rule-row select,.salary-rule-row input {width:100%;min-width:0}
+.salary-rule-progress {height:9px;border-radius:8px;background:var(--soft);overflow:hidden}
+.salary-rule-progress>div {height:100%;background:var(--text)}
+.salary-bottom-link {margin-top:16px}
+.salary-controls {display:flex;flex-wrap:wrap;gap:15px;align-items:end}
+.salary-controls .section-tabs {margin:0}
+.salary-transfer-preview {display:grid;gap:6px;padding:12px;background:var(--soft);border-radius:8px}
+.salary-transfer-preview small {margin:0}
+@media(max-width:650px){.salary-rule-row{grid-template-columns:1fr 1fr}.salary-rule-row>label:first-child{grid-column:1/-1}.salary-summary{gap:12px}.salary-nav a{padding:9px 10px}}

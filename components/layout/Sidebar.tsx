@@ -8,18 +8,18 @@ import { initials, signOut } from "@/context/AppContext";
 
 const pages = {
   Dashboard: "dashboard", Accounts: "wallet", Transactions: "transfer",
-  "Scan statement": "scan", Reports: "report", Profile: "user", Settings: "settings", Support: "help",
+  "Scan statement": "scan", Reports: "report", "Salary management": "briefcase", Profile: "user", Settings: "settings", Support: "help",
 } satisfies Record<string, IconName>;
 export type Section = keyof typeof pages;
 
 export const routes = {
   Dashboard: "/dashboard", Accounts: "/accounts", Transactions: "/transactions",
-  "Scan statement": "/scan", Reports: "/reports", Profile: "/profile", Settings: "/settings", Support: "/support",
+  "Scan statement": "/scan", Reports: "/reports", "Salary management": "/salary", Profile: "/profile", Settings: "/settings", Support: "/support",
 } satisfies Record<Section, string>;
 
 const groups: {label: string; sections: Section[]}[] = [
   {label: "Workspace", sections: ["Dashboard", "Accounts", "Transactions", "Scan statement"]},
-  {label: "Personal", sections: ["Profile", "Reports"]},
+  {label: "Personal", sections: ["Profile", "Salary management", "Reports"]},
   {label: "Application", sections: ["Settings", "Support"]},
 ];
 
@@ -39,7 +39,7 @@ export function Rail({ username, pathname }: { username?: string; pathname: stri
       {groups.map(group => <div className="rail-group" key={group.label}>
         <small>{group.label}</small>
         {group.sections.map(page => <Link key={page} href={routes[page]} title={page} aria-label={page}
-          aria-current={pathname === routes[page] ? "page" : undefined}><Icon name={pages[page]}/><span>{page}</span></Link>)}
+          aria-current={pathname === routes[page] || (page === "Salary management" && pathname.startsWith("/salary/")) ? "page" : undefined}><Icon name={pages[page]}/><span>{page}</span></Link>)}
       </div>)}
       </>}
     </nav>

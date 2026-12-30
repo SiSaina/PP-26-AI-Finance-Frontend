@@ -71,7 +71,7 @@ export function reportTotals(rows: ReportRow[], accounts: ReportAccount[], accou
   }
   for (const row of rows) {
     const total = totals.get(row.currency);
-    if (!total || (accountId && row.bankAccountId !== accountId)) continue;
+    if (!total || row.isTransferPrincipal || (accountId && row.bankAccountId !== accountId)) continue;
     const cents = Math.round(Math.abs(row.amount) * 100);
     if (row.amount > 0) total.income += cents;
     if (row.amount < 0) total.expenses += cents;
@@ -102,7 +102,7 @@ export function expenseGroup(row: ReportEntry): ExpenseGroup {
 /** Every debit belongs to exactly one expense group; keep the source rows for drill-down. */
 export function monthlyExpenses(rows: ReportRow[], currency: string) {
   return expenseGroups.map(name => {
-    const transactions = rows.filter(row => row.currency === currency && row.amount < 0 && expenseGroup(row) === name);
+    const transactions = rows.filter(row => !row.isTransferPrincipal && row.currency === currency && row.amount < 0 && expenseGroup(row) === name);
     const categories = new Map<string, number>();
     let cents = 0;
     for (const row of transactions) {

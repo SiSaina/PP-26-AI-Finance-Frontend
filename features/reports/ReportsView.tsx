@@ -124,9 +124,10 @@ function ReportContent({section}: {section: AccountSection}) {
             </div>
           </details>)}
         </section>)}
-        <section className="sheet"><div className="sheet-title"><h2>Monthly income</h2></div><TransactionTable report emptyMessage="No transactions in this period." rows={rows.filter(row => row.amount > 0)}/></section>
+        <section className="sheet"><div className="sheet-title"><h2>Monthly income</h2></div><TransactionTable report emptyMessage="No transactions in this period." rows={rows.filter(row => row.amount > 0 && !row.isTransferPrincipal)}/></section>
+        {rows.some(row=>row.isTransferPrincipal)&&<section className="sheet"><div className="sheet-title"><h2>Internal transfers</h2></div><TransactionTable report rows={rows.filter(row=>row.isTransferPrincipal)}/></section>}
       </>)}
-    {data && data.accounts.length > 0 && <p className="report-footnote">Calculated from saved positive and negative transaction amounts. Monthly groups use recorded categories and recognisable rent or electricity descriptions. Transfers are not identified separately by the backend. Figures represent cash flow for the selected period.</p>}
+    {data && data.accounts.length > 0 && <p className="report-footnote">Internal transfer principal is excluded from income and expenses; transfer fees remain expenses. Monthly groups use recorded categories and recognisable rent or electricity descriptions.</p>}
     {canExport && data && <ReportPrint section={section} mode={mode} period={period} today={today} accounts={data.accounts} accountId={accountId} rows={rows} totals={totals} expenseSummaries={expenseSummaries}/>}
   </div>;
 }

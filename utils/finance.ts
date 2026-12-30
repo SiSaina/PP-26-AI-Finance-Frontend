@@ -35,7 +35,7 @@ export function accountBalances(accounts: BankAccount[]) {
 export function spendingByCategory(rows: ReportRow[], currency: string) {
   const groups = new Map<string, number>();
   for (const row of rows) {
-    if (row.currency !== currency || row.amount >= 0) continue;
+    if (row.isTransferPrincipal || row.currency !== currency || row.amount >= 0) continue;
     const category = row.category?.name || "Uncategorised";
     groups.set(category, (groups.get(category) ?? 0) + Math.round(-row.amount * 100));
   }

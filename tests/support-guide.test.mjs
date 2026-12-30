@@ -18,6 +18,6 @@ test("the required workflow contains five distinct ordered steps", () => {
 });
 
 test("optional instructions cover manual entry, categories and reports", () => {
-  assert.deepEqual(optionalGuides.map(guide => guide.href), ["/transactions", "/settings/categories", "/reports"]);
+  assert.deepEqual(optionalGuides.map(guide => guide.href), ["/transactions", "/settings/categories", "/reports", "/salary"]);
   assert.ok([...gettingStarted, ...optionalGuides].every(guide => guide.steps.length > 0 && guide.action));
 });
