@@ -1,4 +1,4 @@
-/** Retrieves the selected salary allocation report and downloads its backend PDF. */
+/** Retrieves the selected salary allocation report and previews a formatted PDF from the saved data. */
 "use client";
 import { useEffect, useState } from "react";
 import { salaryService } from "@/services/salary.service";
@@ -6,11 +6,11 @@ import { reportPeriod, shiftDays, shiftPeriod, todayInNewZealand, type ReportMod
 import { formatDate } from "@/utils/format";
 import type { BankAccount } from "@/models/bankAccount";
 import type { SalaryReport } from "@/models/salary";
+import { createSalaryPdf } from "../utils/salary-pdf";
 import { SalarySummary } from "./SalarySummary";
 import { AllocationTable } from "./AllocationTable";
 import { TransferTable } from "./SalaryTransfers";
-import { ProcessPopup } from "@/components/ui/ProcessPopup";
-import { useProcess } from "@/hooks/useProcess";
+import { PdfPreviewPopup, type PdfPreviewRequest } from "@/components/ui/PdfPreviewPopup";
 
 export function SalaryReports({accounts}:{accounts:BankAccount[]}) {
   const today=todayInNewZealand();
@@ -21,7 +21,7 @@ export function SalaryReports({accounts}:{accounts:BankAccount[]}) {
   const key=mode+":"+period.start;
   const {start,end}=period;
   const [loaded,setLoaded]=useState<{key:string;version:number;report:SalaryReport|null;error:string}|null>(null);
-  const process=useProcess();
+  const [preview,setPreview]=useState<PdfPreviewRequest|null>(null);
   useEffect(()=>{
     let active=true;
     salaryService.report(mode,start).then(({data})=>{
@@ -38,13 +38,11 @@ export function SalaryReports({accounts}:{accounts:BankAccount[]}) {
     const safe=next>today?today:next;
     if(safe>="1900-01-01")setAnchor(safe);
   }
-  function download() {
-    void process.run("Generating salary PDF.",async()=>{
-      const {data}=await salaryService.exportReport(mode,start);
-      const url=URL.createObjectURL(data),link=document.createElement("a");
-      link.href=url;link.download="FinSight-salary-"+mode+"-"+start+".pdf";document.body.appendChild(link);link.click();link.remove();
-      window.setTimeout(()=>URL.revokeObjectURL(url),30000);
-      return "Salary PDF downloaded.";
+  function previewPdf() {
+    if (!report) return;
+    setPreview({
+      filename:"FinSight-salary-"+mode+"-"+start+".pdf",
+      load:async()=>createSalaryPdf(report,accounts,today),
     });
   }
   return <>
@@ -57,7 +55,7 @@ export function SalaryReports({accounts}:{accounts:BankAccount[]}) {
         <label className="salary-field">{mode==="weekly"?"Date in week":"Month"}<input className="record-select" type={mode==="weekly"?"date":"month"} min={mode==="weekly"?"1900-01-01":"1900-01"} max={mode==="weekly"?today:today.slice(0,7)} value={mode==="weekly"?anchor:anchor.slice(0,7)} onChange={event=>{const value=event.target.value;if(value){const next=mode==="weekly"?value:value+"-01";if(next>= "1900-01-01"&&next<=today)setAnchor(next);}}}/></label>
         <button className="record-secondary" disabled={shiftDays(end,1)>today} onClick={()=>move(1)}>Next</button>
         <button className="record-secondary" onClick={()=>setVersion(v=>v+1)} disabled={loading}>Refresh</button>
-        <button className="record-primary" onClick={download} disabled={!report||process.busy}>Export PDF</button>
+        <button className="record-primary" onClick={previewPdf} disabled={!report||!!preview}>Preview PDF</button>
       </div>
     </section>
     <h2 className="salary-heading">{formatDate(start)} – {formatDate(end)}</h2>
@@ -67,6 +65,6 @@ export function SalaryReports({accounts}:{accounts:BankAccount[]}) {
       <AllocationTable payments={report.payments} transfers={report.transfers} accounts={accounts}/>
       <section className="sheet"><h2 className="salary-heading">Transfers linked to these payments</h2><TransferTable accounts={accounts} transfers={report.transfers}/></section>
     </>}
-    <ProcessPopup status={process.status}/>
+    {preview&&<PdfPreviewPopup request={preview} onClose={()=>setPreview(null)}/>}
   </>;
 }

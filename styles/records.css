@@ -45,4 +45,11 @@
 .popup-fields :is(input,select) {display:block;width:100%;height:42px;margin-top:6px;border:1px solid var(--rule);border-radius:8px;padding:9px 12px;background:var(--paper);font-weight:400}
 .popup-fields small {color:var(--grey);margin-top:-8px}
 .popup-actions {margin-top:15px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.ledger-popup.pdf-preview-popup {width:min(1060px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:20px}
+.pdf-preview-popup .popup-heading {margin-bottom:8px}
+.pdf-preview-filename {font-size:12px;color:var(--grey);overflow-wrap:anywhere;margin-bottom:14px}
+.pdf-preview-frame {display:block;width:100%;height:clamp(180px,65dvh,760px);border:1px solid var(--rule);border-radius:8px;background:var(--soft)}
+.pdf-preview-placeholder {display:grid;place-items:center;min-height:180px;border:1px solid var(--rule);border-radius:8px;color:var(--grey)}
+.pdf-preview-actions {margin-top:14px}
+@media(max-width:600px){.ledger-popup.pdf-preview-popup{width:calc(100vw - 20px);padding:14px}.pdf-preview-frame{height:55dvh}.pdf-preview-actions{justify-content:stretch}.pdf-preview-actions>*{flex:1}}
 @media(max-width:600px){.ledger-popup{padding:18px}.records-heading{align-items:flex-start}.records-table td,.records-table th{padding:12px 8px}}

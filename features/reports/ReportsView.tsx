@@ -7,14 +7,15 @@ import { TransactionTable } from "@/components/shared/TransactionTable";
 import Link from "next/link";
 import { useSession, RequireSession } from "@/context/SessionContext";
 import { Icon } from "@/components/ui/Icon";
-import { shiftPeriod, exportReportPdf } from "@/context/AppContext";
+import { shiftPeriod } from "@/context/AppContext";
 import { ReportPrint } from "@/features/reports/components/ReportPrint";
 import { formatAmount as amount, formatDate as dateLabel } from "@/utils/format";
 import { useState } from "react";
 import { SectionTabs } from "@/components/shared/SectionTabs";
 import { sectionLabel, type AccountSection } from "@/models/bankAccount";
-import { reportService } from "@/context/AppContext";
+import { createFinancialPdf } from "./utils/styled-pdf";
 import { reportPdfTitle } from "./utils/report-pdf";
+import { PdfPreviewPopup, type PdfPreviewRequest } from "@/components/ui/PdfPreviewPopup";
 
 
 export function ReportsView() {
@@ -38,32 +39,14 @@ function SectionReports() {
 function ReportContent({section}: {section: AccountSection}) {
   const { mode, setMode, accountId, setAccountId, data, error, loading, refresh, today, period,
     currentPeriod, partial, changePeriod, setWeeklyAnchor, rows, totals, expenseSummaries, canExport } = useReport(section);
-  const [exporting, setExporting] = useState(false);
-  const [exportError, setExportError] = useState("");
+  const [preview, setPreview] = useState<PdfPreviewRequest | null>(null);
 
-  async function downloadPdf() {
-    setExportError("");
-    if (accountId) {
-      // The server export covers the entire section; keep account-specific printing available.
-      exportReportPdf(mode, period, section);
-      return;
-    }
-    setExporting(true);
-    try {
-      const {data: pdf} = await reportService.exportPdf(section, mode, period.start);
-      const url = URL.createObjectURL(pdf);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = reportPdfTitle(mode, period, section) + ".pdf";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 30000);
-    } catch (err) {
-      setExportError(err instanceof Error ? err.message : "Unable to export the PDF. Please try again.");
-    } finally {
-      setExporting(false);
-    }
+  function previewPdf() {
+    if (!data || !canExport) return;
+    setPreview({
+      filename: reportPdfTitle(mode, period, section) + (accountId ? "-account-" + accountId : "") + ".pdf",
+      load: async () => createFinancialPdf({section, mode, period, today, accounts:data.accounts, accountId, rows, totals, expenseSummaries}),
+    });
   }
 
   return <div className="financial-report">
@@ -87,10 +70,10 @@ function ReportContent({section}: {section: AccountSection}) {
           <AccountOptions accounts={data?.accounts ?? []}/>
         </select></label>
         <button className="record-secondary" disabled={loading} onClick={refresh}>Refresh</button>
-        <button className="record-primary" disabled={!canExport || exporting} onClick={() => void downloadPdf()} title={accountId ? "Open the print dialog and choose Save as PDF" : "Download the PDF for this section and period"}>{exporting ? "Exporting..." : "Export PDF"}</button>
+        <button className="record-primary" disabled={!canExport || !!preview} onClick={previewPdf} title="Preview the PDF for this account selection and period">Preview PDF</button>
       </div>
     </section>
-    {exportError && <p role="alert" className="records-error">{exportError}</p>}
+    {preview && <PdfPreviewPopup request={preview} onClose={() => setPreview(null)}/>}
     <div className="report-period-heading">
       <div><h2>{sectionLabel(section)} · {dateLabel(period.start)} - {dateLabel(period.end)}</h2>
         <p>{mode === "weekly" ? "Monday to Sunday" : "Calendar month"}{partial ? " · In progress, through " + dateLabel(today) : " · Completed period"}</p></div>
